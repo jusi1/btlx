@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script src="../btl-shim.js" data-homebtn="off"></script>
+<script src="btl-nav.js" data-tool="wiu" data-home="../index.html"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wire it up!</title>
+<meta name="claude:search" content="Editor für Verschaltungspläne und Signalflusspläne der Veranstaltungstechnik in den Gewerken Bild, Ton, Licht und Netzwerk. Geräte aus einer Bibliothek mit Herstellervorlagen oder einer eigenen Gerätedatenbank werden auf einer nachtblauen Arbeitsfläche in Zonen wie Bühne, FOH und Back of House platziert und ihre Ein- und Ausgänge per Kabel verbunden. Mit Übersicht aller Gewerke, Kabelliste, PDF- und CSV-Export. Ähnlich einem Blockschaltbild- oder Patchplan-Werkzeug. Die Übersicht zeigt einen Gesamtplan mit allen Geräten nach Gewerken sortiert; der PDF-Export liefert einen DIN-A0-Gesamtplan und je Gewerk ein DIN-A0-Blatt mit Plan und Geräteliste.">
+<link href="../vendor/fonts/manrope.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--grad:linear-gradient(90deg,#DC325A,#8E306A,#2D2D7D);--night:#121130;--bg:light-dark(#f4f3f8,#0c0b22);--card:light-dark(#fff,#18173a);--ink:light-dark(#17163a,#ecebff);--mut:light-dark(#62607e,#a9a7cc);--line:light-dark(#e2e0ee,#2c2a58);--acc:#DC325A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #DC325A;outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#fff;color:#17163a;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px 18px;padding:10px 18px 14px}
+.lg{grid-column:2;grid-row:1;justify-self:center}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr) auto}.lg{grid-column:2}.hr{grid-column:1/-1}}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--grad)}
+.brand h1{margin:0;font-size:26px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;font-size:13px;color:#62607e}
+nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;align-items:center;grid-column:1/3;grid-row:2}
+nav button{border:0;background:#f1f0f7;border-radius:10px;padding:9px 16px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;color:#17163a}
+nav button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+nav button[aria-current=true]{background:var(--grad);color:#fff}
+nav button[aria-current=true] i{background:#fff}
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;grid-column:3;grid-row:2}
+.seg{display:flex;background:#f1f0f7;border-radius:10px;padding:3px}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;color:#62607e;min-height:36px}
+.seg button[aria-pressed=true]{background:#fff;color:#17163a;box-shadow:0 1px 3px #0002}
+.hb{border:1px solid #e2e0ee;background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;min-height:44px;color:#17163a}
+.hb.pr{background:var(--grad);color:#fff;border:0}
+header img{height:52px;width:auto}
+.meta{border:1px solid #e2e0ee;border-left:4px solid #DC325A;border-radius:10px;padding:5px 10px;font-size:11.5px;line-height:1.35;color:#62607e;background:#faf9fd;text-align:left}
+.meta b{color:#17163a}
+@media(max-width:900px){nav{grid-column:1/-1}.hr{grid-column:1/-1;grid-row:3;justify-content:flex-start}}
+</style>
+<style>:where(header){position:relative}.btl-info{position:absolute;top:4px;right:14px;z-index:2;font:500 10.5px/1.2 Manrope,system-ui,sans-serif;color:#9a98b0;white-space:nowrap;pointer-events:none;letter-spacing:.01em}.btl-info b{font-weight:600;color:#7d7b96}.btl-info span::before{content:" · "}@media(max-width:700px){.btl-info{position:static;display:block;width:100%;text-align:right}}</style>
+<header>
+  <div class="brand"><h1>Wire it up!</h1><p>Verschaltungspläne Bild · Ton · Licht · Netzwerk</p></div>
+  <img id="logo" class="lg" alt="btl">
+  <div class="hr">
+    <div class="btl-info" aria-label="Tool-Information"><b>Julian Siewertsen</b><span>erstellt 15.12.2026 · Version 1.0</span></div>
+    <button class="hb" id="bUndo" title="Rückgängig (Strg+Z)">↶</button>
+    <button class="hb" id="bRedo" title="Wiederholen (Strg+Y)">↷</button>
+    <button class="hb" id="bProj">Projekte</button>
+    <button class="hb" id="bCsv">Kabelliste CSV</button>
+    <button class="hb pr" id="bPdf">PDF</button>
+  </div>
+  <nav id="nav"></nav>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px;padding:14px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+aside{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:sticky;top:10px;max-height:calc(100vh - 20px);display:flex;flex-direction:column}
+@media(max-width:860px){aside{position:static;max-height:none}}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1;border:0;background:none;padding:12px 8px;font-weight:700;font-size:13px;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-image:var(--grad) 1}
+#pane{padding:14px;overflow:auto;flex:1}
+#pane h3{margin:14px 0 6px;font-size:13px;color:var(--mut);font-weight:700}
+#pane h3:first-child{margin-top:0}
+label.f{display:block;margin:0 0 10px;font-size:12px;font-weight:700;color:var(--mut)}
+label.f input,label.f select,label.f textarea,.in{display:block;width:100%;margin-top:4px;border:1px solid var(--line);background:light-dark(#fbfbfe,#100f2a);border-radius:9px;padding:9px 10px;font-size:16px;font-weight:500;color:var(--ink)}
+textarea{resize:vertical;min-height:60px}
+.btn{border:1px solid var(--line);background:light-dark(#fff,#201f48);border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px;min-height:40px}
+.btn.pr{background:var(--grad);border:0;color:#fff}
+.btn.dg{color:#DC325A}
+.btn.dg[data-armed]{background:#DC325A;color:#fff}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.note{font-size:12px;color:var(--mut);margin:6px 0}
+.warn{font-size:12px;background:light-dark(#fff3d6,#3a2c08);color:light-dark(#6b4b00,#ffd98a);border-radius:8px;padding:6px 9px;margin:6px 0}
+.bad{background:light-dark(#ffe2e6,#3b0d18);color:light-dark(#9b1030,#ff9fb3)}
+details.grp{border-top:1px solid var(--line)}
+details.grp summary{padding:9px 2px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between}
+details.grp summary small{color:var(--mut);font-weight:600}
+.li{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px;min-height:38px;align-items:center}
+.li:hover{background:light-dark(#f3f1fa,#24234f)}
+.li small{color:var(--mut);font-size:11px;white-space:nowrap}
+.li em{font-style:normal;font-size:10px;font-weight:800;background:var(--grad);color:#fff;border-radius:5px;padding:1px 5px;margin-left:6px}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.pt select,.pt input{border:1px solid var(--line);border-radius:7px;padding:5px 6px;background:light-dark(#fbfbfe,#100f2a);font-size:14px;width:100%}
+.pt .cn{grid-column:1/-1;font-size:11px;color:var(--mut)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.chips button{border:0;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:700;color:#121130;min-height:28px}
+.dr{display:grid;grid-template-columns:92px minmax(0,1fr) 54px minmax(0,1fr) 28px;gap:4px;margin-bottom:5px}
+.dr select,.dr input{border:1px solid var(--line);border-radius:7px;padding:6px;background:light-dark(#fbfbfe,#100f2a);font-size:14px;width:100%}
+.dr button{border:0;background:none;color:#DC325A;font-weight:800}
+.zl{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.zl input[type=color]{width:40px;height:38px;border:0;padding:0;background:none}
+body:not(.x) .xo{display:none!important}
+</style>
+<main>
+<aside>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="pane"></div>
+</aside>
+
+<style>
+#work{display:flex;flex-direction:column;gap:14px}
+.stage{position:relative;background:var(--night);border-radius:16px;overflow:hidden;height:min(68vh,760px);min-height:420px;touch-action:none;user-select:none}
+#svg{width:100%;height:100%;display:block;cursor:grab}
+#svg.pan{cursor:grabbing}
+.tb{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;right:10px;pointer-events:none}
+.tb>*{pointer-events:auto}
+.tb button,.tb select{background:#ffffff14;border:1px solid #ffffff2e;color:#fff;border-radius:9px;padding:6px 10px;font-weight:700;font-size:13px;min-height:38px;backdrop-filter:blur(6px)}
+.tb select option{color:#121130}
+.tb .gwt{margin-left:auto;color:#fff;font-weight:800;font-size:20px;align-self:center;padding:0 6px;text-shadow:0 1px 6px #0008}
+.hint{position:absolute;left:12px;bottom:10px;right:12px;color:#c9c7ee;font-size:12px;pointer-events:none}
+.sample{position:absolute;right:12px;bottom:10px;color:#ffffff80;font-size:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h2{margin:0 0 8px;font-size:18px}
+table.cl{width:100%;border-collapse:collapse;font-size:13px}
+table.cl th{text-align:left;color:var(--mut);font-size:11px;font-weight:700;padding:6px;border-bottom:2px solid var(--line);white-space:nowrap}
+table.cl td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.cl tr[aria-selected=true] td{background:light-dark(#fde8ee,#3a1330)}
+table.cl input{width:72px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:transparent;font-size:14px}
+table.cl input.w{width:120px}
+table.cl input.ipi{width:118px;font-variant-numeric:tabular-nums}
+table.cl input.ipbad{border-color:#DC325A;background:light-dark(#ffe9ee,#3b0d18)}
+table.cl select.psel{border:1px solid var(--line);border-radius:6px;padding:4px;background:transparent;font-size:13px;max-width:170px}
+.sig{display:inline-block;border-radius:6px;padding:1px 7px;font-weight:800;font-size:11px;color:#121130;white-space:nowrap}
+.st-bad{color:#DC325A;font-weight:800}.st-ad{color:#c98a00;font-weight:800}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#121130;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;box-shadow:0 6px 24px #0005;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:92vw}
+#toast.on{opacity:1}
+</style>
+<section id="work">
+  <div class="stage" id="stage">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="tb">
+      <button id="tFit" title="Alles einpassen">Einpassen</button>
+      <button id="tIn" title="Vergrößern">＋</button>
+      <button id="tOut" title="Verkleinern">－</button>
+      <select id="tZone" aria-label="Zu Zone springen"></select>
+      <button id="tAddZ">+ Zone</button>
+      <button id="tGrid" title="Geräte rasten im Raster ein">Raster</button>
+      <button id="tRoute" title="Linienführung umschalten">Linien</button>
+      <span class="gwt" id="gwt"></span>
+    </div>
+    <div class="hint" id="hint">Gerät aus der Bibliothek klicken oder hineinziehen · Ausgang auf Eingang ziehen = Kabel · Hintergrund ziehen = verschieben · Mausrad = Zoom · Entf = löschen</div>
+  </div>
+  <div class="card" id="cables"></div>
+</section>
+
+<style>
+#ov{display:none;flex-direction:column;gap:14px}
+.gp{background:#121130;border-radius:12px;overflow:auto;max-height:80vh;border:1px solid #2c2a58}
+.gp svg{display:block;width:calc(100% * var(--z,1));height:auto}
+.gp g[data-go]{cursor:pointer}.gp g[data-go]:hover>rect.tf{stroke-width:9}
+.zb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 10px}
+.zb .btn[aria-pressed=true]{background:var(--grad);color:#fff;border:0}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:14px}
+.gl section{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gl h3{margin:0;padding:8px 12px;font-size:14px;background:var(--c);color:var(--t);display:flex;justify-content:space-between;gap:8px}
+.gl ol{margin:0;padding:6px 12px 10px 30px;font-size:12.5px;max-height:320px;overflow:auto}
+.gl li{padding:3px 0;border-bottom:1px solid var(--line)}.gl li small{display:block;color:var(--mut)}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0 0 8px;cursor:pointer}
+.opt input{margin-top:4px;width:18px;height:18px}.opt b{display:block}.opt small{color:var(--mut)}
+.hero{background:var(--night);color:#fff;border-radius:16px;padding:22px 22px 18px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:auto 0 0 0;height:5px;background:var(--grad)}
+.hero h2{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800}
+.hero p{margin:6px 0 0;color:#c9c7ee}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.kp button{background:#ffffff0f;border:1px solid #ffffff22;border-radius:12px;padding:12px;text-align:left;color:#fff}
+.kp b{display:block;font-size:30px;line-height:1;margin:4px 0}
+.kp span{font-weight:800;color:var(--c)}
+.kp small{color:#c9c7ee}
+table.mx{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed;min-width:640px}
+table.mx th:first-child{width:150px}
+table.mx th{font-size:13px;text-align:left;padding:4px 6px}
+table.mx th i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+table.mx td{vertical-align:top}
+.cell{width:100%;min-height:86px;text-align:left;border:1px solid var(--line);border-radius:12px;background:light-dark(#fbfbfe,#141333);padding:9px 10px;display:flex;flex-direction:column;gap:3px}
+.cell:hover{border-color:#DC325A}
+.cell b{font-size:22px;line-height:1}
+.cell small{color:var(--mut);font-size:11px;line-height:1.35}
+.zn{font-weight:800;white-space:nowrap}
+.zn i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.bar{display:grid;grid-template-columns:80px minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:12px;margin:4px 0}
+.bar div{height:12px;border-radius:6px}
+</style>
+<section id="ov">
+  <div class="hero" id="hero"></div>
+  <div class="card"><h2>Gesamtplan – alle Geräte nach Gewerken</h2><p class="note">Jedes Gewerk in seinem eigenen Feld, so wie es auch auf dem DIN-A0-Gesamtplan im PDF erscheint. Klick auf ein Feld öffnet das Gewerk.</p><div class="zb" id="gpz"><span class="note" style="margin:0">Ansicht:</span><button class="btn" data-zm="1" aria-pressed="true">Einpassen</button><button class="btn" data-zm="1.6" aria-pressed="false">160 %</button><button class="btn" data-zm="2.5" aria-pressed="false">250 %</button><button class="btn" data-zm="4" aria-pressed="false">400 %</button><button class="btn pr" id="gpPdf" style="margin-left:auto">DIN-A0-PDF erstellen</button></div><div class="gp" id="gp"></div><div class="gl" id="gl"></div></div>
+  <div class="card"><h2>Zonen × Gewerke</h2><p class="note">Klick auf ein Feld springt direkt in das Gewerk und zoomt auf die Zone.</p><div class="scroll"><table class="mx" id="mx"></table></div></div>
+  <div class="card"><h2>Signale je Gewerk</h2><div class="bars" id="bars"></div></div>
+  <div class="card" id="allc"></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#12113099}
+.dh{background:var(--night);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid;border-image:var(--grad) 1}
+.dh h2{margin:0;font-size:20px}
+.dh button{background:none;border:0;color:#fff;font-size:22px;min-width:44px;min-height:44px}
+.db{padding:16px 18px;max-height:70vh;overflow:auto}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl small{color:var(--mut)}
+</style>
+<dialog id="dlgP"><div class="dh"><h2>PDF exportieren</h2><button id="dPClose" aria-label="Schließen">×</button></div><div class="db" id="dPBody"></div></dialog>
+<dialog id="dlg"><div class="dh"><h2>Projekte</h2><button id="dClose" aria-label="Schließen">×</button></div><div class="db" id="dBody"></div></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="fImp" accept=".json,application/json" hidden>
+
+<script src="../vendor/jspdf-4.2.1/jspdf.umd.min.js"></script>
+<script>
+{
+const LOGO='data:image/jpeg;base64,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';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const tr=(s,n)=>{s=String(s??'');return s.length>n?s.slice(0,n-1)+'…':s};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- Gewerke & Signale ---------- */
+const GW={bild:{n:'Bild',c:'#DC325A',t:'#fff'},ton:{n:'Ton',c:'#A63A8C',t:'#fff'},licht:{n:'Licht',c:'#E6A520',t:'#1d1500'},netz:{n:'Netzwerk',c:'#3E86D6',t:'#fff'}};
+const GWK=Object.keys(GW);
+const PROTO=['Dante','AES67','AVB/Milan','Art-Net','sACN','MA-Net','NDI','SMPTE 2110','Steuerung (TCP/IP)','KVM-over-IP','Intercom','OSC','RTP-MIDI','Timecode-over-IP','Internet/WAN'];
+const SIG={'AES67':'#ff9fb5','AVB/Milan':'#83e3f5','SMPTE 2110':'#7ab8ff','Steuerung (TCP/IP)':'#c7c7d9','KVM-over-IP':'#d6b3ff','Intercom':'#ffcf7a','OSC':'#9df0d0','RTP-MIDI':'#b9b9ff','Timecode-over-IP':'#d3dae0','Internet/WAN':'#f0f0f0',HDMI:'#ff6f8f',DVI:'#ffa36b',DP:'#ffd25e','USB-C':'#c9c8e0',USB:'#c9c8e0',Thunderbolt:'#e2e0ff',SDI:'#56d4ff',HDBaseT:'#a08cff',Fiber:'#3df0a8',NDI:'#6aa8ff',VGA:'#a7a7b8',Ref:'#9fa8c8',
+Analog:'#ffd166',Line:'#ffb35c',RCA:'#ff8f4d',AES3:'#f79bc0',SPDIF:'#ffb0b0',Dante:'#ff5c7a',MADI:'#a98bff',AES50:'#47dbab',AVB:'#83e3f5',gigaACE:'#7fe0c4',DX:'#c3f07c',SLink:'#9cdcff',Optocore:'#d0a2ff',Speaker:'#eeeeee',MIDI:'#b9b9ff',
+DMX:'#ff7070','Art-Net':'#51d6e6',sACN:'#6dbaf7','MA-Net':'#ffd84f',Timecode:'#d3dae0',SPI:'#ffa0f0',Power:'#f4f4f4',
+Ethernet:'#7fdc7f',PoE:'#bdf27c'};
+const SIGG={bild:['HDMI','DVI','DP','SDI','HDBaseT','Fiber','NDI','USB-C','USB','VGA','Thunderbolt','Ethernet'],ton:['Analog','Line','RCA','AES3','SPDIF','Dante','MADI','AES50','AVB','gigaACE','DX','SLink','Optocore','Speaker','USB','MIDI','Ethernet','Fiber','Power'],licht:['DMX','Art-Net','sACN','MA-Net','Ethernet','Fiber','Timecode','MIDI','SPI','Power'],netz:['Ethernet','PoE','Fiber','Dante','Art-Net','sACN','MA-Net','NDI','AVB']};
+const SIGN={AES3:'AES/EBU',Fiber:'Glasfaser',Analog:'Analog XLR',Line:'Line/Klinke',RCA:'Cinch',Speaker:'Speakon',Power:'Strom'};
+const sn=t=>SIGN[t]||t;
+const scol=t=>SIG[t]||'#b9b7d9';
+const NET=new Set(['Ethernet','PoE','Dante','Art-Net','sACN','NDI','MA-Net','AVB']);
+const ADAPT=[['HDMI','DVI'],['Line','Analog'],['RCA','Line'],['RCA','Analog'],['DP','HDMI'],['DP','DVI'],['USB-C','HDMI'],['USB-C','DP']];
+function compat(a,b){if(!a||!b)return 'ok';if(a===b)return 'ok';
+  if(NET.has(a)&&NET.has(b)&&(a==='Ethernet'||b==='Ethernet'||a==='PoE'||b==='PoE'))return 'ok';
+  if(ADAPT.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)))return 'adapter';return 'bad'}
+
+/* ---------- Icons ---------- */
+const IC={laptop:'M4 6h16v10H4zM2 19h20',pc:'M3 4h18v12H3zM8 20h8M12 16v4',switcher:'M3 7h18v10H3zM7 11h2M11 11h2M15 11h2M7 14h10',proj:'M2 8h20v8H2zM14 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M5 11h6',led:'M3 4h18v14H3zM3 9h18M3 13h18M9 4v14M15 4v14',conv:'M4 8h8M9 5l3 3-3 3M20 16h-8M15 13l-3 3 3 3',display:'M3 5h18v11H3zM9 20h6',camera:'M3 7h12v10H3zM15 10l6-3v10l-6-3',server:'M4 4h16v6H4zM4 14h16v6H4zM7 7h1M7 17h1',router:'M3 6h18v12H3zM6 10h12M6 14h12',rec:'M3 6h18v12H3zM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',fiber:'M2 12c4-6 8 6 12 0s6-4 8-2M2 16h4M18 8h4',ctrl:'M4 6h16v12H4zM8 10h2v2H8zM14 10h2v2h-2zM8 15h8',desk:'M2 17l3-10h14l3 10zM6 14h2M10 14h2M14 14h2M8 10v1M12 10v1M16 10v1',npu:'M4 6h16v4H4zM4 14h16v4H4zM7 8h1M7 16h1',node:'M5 8h14v8H5zM8 16v3M12 16v3M16 16v3M12 5v3',split:'M4 12h6M10 12l8-6M10 12h8M10 12l8 6',follow:'M12 3v4M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M12 17v4',fixture:'M8 3h8v6H8zM10 9l-3 8h10l-3-8M12 17v4',mixer:'M3 5h18v14H3zM7 8v8M12 8v8M17 8v8M6 12h2M11 10h2M16 14h2',stagebox:'M4 5h16v14H4zM7 9h2M11 9h2M15 9h2M7 13h2M11 13h2M15 13h2',mic:'M9 3h6v9H9zM6 11a6 6 0 0 0 12 0M12 17v4',wireless:'M5 9h14v10H5zM8 9V4M16 9V4M9 14h6',spk:'M6 3h12v18H6zM9 15a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 7h.01',amp:'M3 6h18v12H3zM6 12h4l2-3 2 6 2-3h2',cdj:'M4 4h16v16H4zM7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0',djm:'M5 3h14v18H5zM9 7v6M15 7v6M9 17h6',switch:'M2 8h20v8H2zM5 12h2M9 12h2M13 12h2M17 12h2',ap:'M12 18h.01M8 14a5 5 0 0 1 8 0M5 11a9 9 0 0 1 14 0',patch:'M2 8h20v8H2zM5 11v2M8 11v2M11 11v2M14 11v2M17 11v2',iface:'M4 6h16v12H4zM8 10v4M12 10v4M16 10v4',generic:'M4 4h16v16H4z'};
+const CATN={laptop:'Notebook',pc:'PC',switcher:'Bildmischer',proj:'Projektor',led:'LED-Controller',conv:'Wandler',display:'Monitor',camera:'Kamera',server:'Medienserver',router:'Kreuzschiene',rec:'Recorder',fiber:'Strecke',ctrl:'Controller',desk:'Lichtpult',npu:'NPU',node:'DMX-Node',split:'DMX-Splitter',follow:'Follow-System',fixture:'Scheinwerfer',mixer:'Mischpult',stagebox:'Stagebox',mic:'Mikrofon',wireless:'Funk',spk:'Lautsprecher',amp:'Endstufe',cdj:'Player',djm:'DJ-Mixer',switch:'Switch',ap:'WLAN',patch:'Patchfeld',iface:'Interface',generic:'Gerät'};
+
+/* ---------- Vorlagen (Portangaben ungeprüft) ---------- */
+const RAW={
+bild:[
+['Generisch','Notebook','laptop','','Video Out=HDMI/DVI/DP/USB-C;Audio Out=Line;USB;~LAN=Ethernet'],
+['Generisch','Zuspiel-PC','pc','','Video Out*2=HDMI/DP/DVI;Audio Out=Line;~LAN=Ethernet'],
+['Generisch','Signalwandler (frei wählbar)','conv','In=HDMI/SDI/DVI/DP/Fiber/HDBaseT/VGA/NDI/USB-C','Out=HDMI/SDI/DVI/DP/Fiber/HDBaseT/VGA/NDI'],
+['Generisch','HDMI-Splitter 1:4','conv','HDMI','HDMI*4@Out'],
+['Generisch','SDI-Verteiler 1:4','conv','SDI','SDI*4@Out'],
+['Generisch','Glasfaser-Sender','fiber','In=HDMI/SDI/DVI/DP','Out=Fiber'],
+['Generisch','Glasfaser-Empfänger','fiber','In=Fiber','Out=HDMI/SDI/DVI/DP'],
+['Generisch','HDBaseT-Sender','fiber','In=HDMI','Out=HDBaseT'],
+['Generisch','HDBaseT-Empfänger','fiber','In=HDBaseT','Out=HDMI'],
+['Generisch','Monitor / TV','display','HDMI*2;SDI',''],
+['Generisch','Vorschaumonitor SDI','display','SDI','SDI Loop=SDI'],
+['Generisch','Kamera','camera','','SDI*2@SDI Out;HDMI'],
+['Generisch','Projektor','proj','HDMI;SDI;HDBaseT;DVI','~LAN=Ethernet'],
+['Blackmagic Design','ATEM Mini Pro','switcher','HDMI*4;Mic*2=Line','HDMI Out=HDMI;USB-C;~LAN=Ethernet'],
+['Blackmagic Design','ATEM Mini Extreme ISO','switcher','HDMI*8;Mic*2=Line','HDMI*2@HDMI Out;USB-C*2=USB-C;~LAN=Ethernet'],
+['Blackmagic Design','ATEM Television Studio HD8 ISO','switcher','SDI*8','SDI*4@SDI Out;HDMI Multiview=HDMI;~LAN=Ethernet'],
+['Blackmagic Design','ATEM 2 M/E Constellation HD','switcher','SDI*20','SDI*12@SDI Out;~LAN=Ethernet'],
+['Blackmagic Design','ATEM 4 M/E Constellation 4K','switcher','SDI*40','SDI*24@SDI Out;~LAN=Ethernet'],
+['Blackmagic Design','Smart Videohub 20x20','router','SDI*20','SDI*20@Out;~LAN=Ethernet'],
+['Blackmagic Design','Smart Videohub 40x40','router','SDI*40','SDI*40@Out;~LAN=Ethernet'],
+['Blackmagic Design','Micro Converter HDMI to SDI 3G','conv','HDMI','SDI*2@SDI Out'],
+['Blackmagic Design','Micro Converter SDI to HDMI 3G','conv','SDI','HDMI;SDI Loop=SDI'],
+['Blackmagic Design','Micro Converter BiDirectional SDI/HDMI','conv','SDI In=SDI;HDMI In=HDMI','SDI Out=SDI;HDMI Out=HDMI'],
+['Blackmagic Design','Teranex Mini SDI to HDMI 12G','conv','SDI','HDMI;SDI Loop=SDI'],
+['Blackmagic Design','Teranex Mini HDMI to SDI 12G','conv','HDMI','SDI*2@SDI Out'],
+['Blackmagic Design','Mini Converter Optical Fiber 12G','fiber','SDI In=SDI;Fiber In=Fiber','SDI Out*2=SDI;Fiber Out=Fiber'],
+['Blackmagic Design','HyperDeck Studio HD Plus','rec','SDI;HDMI','SDI Out=SDI;HDMI Out=HDMI;~LAN=Ethernet'],
+['Blackmagic Design','Web Presenter HD','conv','SDI','USB=USB-C;~LAN=Ethernet'],
+['Blackmagic Design','URSA Broadcast G2','camera','','SDI 12G=SDI;SDI 3G=SDI'],
+['Barco','E2 Gen 2','switcher','SDI*8;HDMI*4;DP*4','SDI*4@SDI Out;HDMI*4@HDMI Out;DP*4@DP Out;~LAN=Ethernet'],
+['Barco','S3-4K','switcher','SDI*4;HDMI*2;DP*2','SDI*4@SDI Out;HDMI*2@HDMI Out;DP*2@DP Out;~LAN=Ethernet'],
+['Barco','EC-50 Event Controller','ctrl','','~LAN=Ethernet'],
+['Barco','UDX-4K32','proj','12G-SDI*2=SDI;HDMI;DP*2;HDBaseT','~LAN=Ethernet'],
+['Barco','F80-4K12','proj','HDMI;DP;HDBaseT;SDI','~LAN=Ethernet'],
+['Barco','G62-W14','proj','HDMI*2;HDBaseT;SDI','~LAN=Ethernet'],
+['Barco','ClickShare C-10','conv','','HDMI Out=HDMI;~LAN=Ethernet'],
+['Analog Way','Ascender 32 – 4K','switcher','HDMI*8;DP*4;SDI*16;Fiber*4','HDMI*8@HDMI Out;DP*4@DP Out;SDI*8@SDI Out;Fiber*2@Fiber Out;~LAN=Ethernet'],
+['Analog Way','Ascender 48 – 4K','switcher','HDMI*12;DP*4;SDI*24;Fiber*8','HDMI*12@HDMI Out;DP*4@DP Out;SDI*12@SDI Out;Fiber*4@Fiber Out;~LAN=Ethernet'],
+['Analog Way','Aquilon RS4','switcher','HDMI*8;DP*4;SDI*12','HDMI*16@HDMI Out;DP*8@DP Out;SDI*8@SDI Out;~LAN=Ethernet'],
+['Analog Way','Pulse 4K','switcher','HDMI*4;DP*2;SDI*4','HDMI*2@HDMI Out;SDI*2@SDI Out;~LAN=Ethernet'],
+['Analog Way','LivePremier RC400T','ctrl','','~LAN=Ethernet'],
+['Analog Way','Shot Box²','ctrl','','~LAN=Ethernet'],
+['Roland','V-1HD','switcher','HDMI*4;Audio In=Line','HDMI*2@HDMI Out;USB'],
+['Roland','V-8HD','switcher','HDMI*8;Audio In*2=Line','HDMI*3@HDMI Out;Audio Out=Line;~LAN=Ethernet'],
+['Roland','V-160HD','switcher','SDI*8;HDMI*8','SDI*3@SDI Out;HDMI*3@HDMI Out;USB=USB-C;~LAN=Ethernet'],
+['Roland','V-600UHD','switcher','HDMI*4;SDI*4','HDMI*3@HDMI Out;SDI*3@SDI Out;~LAN=Ethernet'],
+['Roland','VC-1-SH','conv','SDI In=SDI;HDMI In=HDMI','SDI Out=SDI;HDMI Out=HDMI'],
+['Roland','VC-100UHD','conv','HDMI In=HDMI;SDI In=SDI','HDMI Out=HDMI;SDI Out=SDI'],
+['Panasonic','PT-RQ35K','proj','SDI*4;HDMI;DVI;DIGITAL LINK=HDBaseT','~LAN=Ethernet'],
+['Panasonic','PT-RZ21K','proj','SDI;HDMI;DVI;DIGITAL LINK=HDBaseT','~LAN=Ethernet'],
+['Panasonic','PT-REQ12','proj','SDI;HDMI*2;DIGITAL LINK=HDBaseT','~LAN=Ethernet'],
+['Panasonic','AW-UE150 PTZ','camera','','SDI*2@SDI Out;HDMI;Fiber;~LAN=Ethernet/NDI'],
+['Panasonic','AW-UE100 PTZ','camera','','SDI;HDMI;~LAN=Ethernet/NDI'],
+['Panasonic','AV-HLC100','switcher','SDI*4;HDMI*2','SDI*2@SDI Out;HDMI Out=HDMI;~LAN=Ethernet/NDI'],
+['Panasonic','AW-RP150 Controller','ctrl','','~LAN=Ethernet'],
+['Epson','EB-PU2220B','proj','HDMI;HDBaseT;SDI','~LAN=Ethernet'],
+['Epson','EB-L30000U','proj','HDMI;DVI;SDI;HDBaseT','~LAN=Ethernet'],
+['Epson','EB-PU2120W','proj','HDMI;HDBaseT;VGA','~LAN=Ethernet'],
+['Dataton WATCHOUT','Production-PC','pc','','Vorschau=HDMI/DP;~LAN=Ethernet'],
+['Dataton WATCHOUT','Display-Server','server','Capture*2=SDI/HDMI','Out*4=DP/HDMI;~LAN=Ethernet'],
+['Dataton WATCHOUT','WATCHPAX 60','server','','Out*2=HDMI/DP;~LAN=Ethernet'],
+['disguise','vx 4+','server','VFC In*4=SDI/HDMI','Out*4=DP/SDI/HDMI;~LAN*2=Ethernet'],
+['disguise','gx 3','server','Capture*4=SDI','Out*4=DP/SDI/HDMI;~LAN*2=Ethernet'],
+['disguise','rx III','server','','~LAN*2=Ethernet;~Fiber*2=Fiber'],
+['disguise','Designer-Laptop','laptop','','HDMI;~LAN=Ethernet'],
+['Resolume','Arena Medien-PC','server','Capture*2=SDI/HDMI;MIDI=USB','Out*4=DP/HDMI;Audio Out=Line;~LAN=Ethernet/NDI'],
+['Resolume','Avenue Medien-PC','server','Capture=HDMI','Out*2=DP/HDMI;~LAN=Ethernet/NDI'],
+['NovaStar','MCTRL4K','led','HDMI 2.0=HDMI;DP 1.2=DP;DVI','~LED Out*16=Ethernet;Fiber Out*4=Fiber'],
+['NovaStar','VX1000','led','HDMI*2;DVI;SDI','~LED Out*10=Ethernet;Fiber Out*2=Fiber'],
+['NovaStar','H5 Splicer','led','HDMI*4;DVI*4;SDI*2','~LED Out*16=Ethernet'],
+['NovaStar','CVT10 Fiber Converter','fiber','Fiber*2','~LED Out*10=Ethernet'],
+['Brompton','Tessera SX40','led','HDMI 2.0=HDMI;12G-SDI*2=SDI','Fiber Out*4=Fiber;~LED Out*4=Ethernet;~LAN=Ethernet'],
+['Brompton','Tessera S8','led','HDMI;DVI;SDI','~LED Out*8=Ethernet;~LAN=Ethernet'],
+['Brompton','Tessera XD 10G','fiber','Fiber*2','~LED Out*10=Ethernet'],
+['Brompton','Tessera T1','led','HDMI','~LED Out=Ethernet'],
+['Colorlight','Z6 PRO','led','HDMI*2;SDI*2;DP','~LED Out*20=Ethernet;Fiber Out*4=Fiber'],
+['Colorlight','X16','led','HDMI;DVI*4;SDI','~LED Out*16=Ethernet'],
+['Megapixel VR','HELIOS 8K','led','HDMI*2;SDI*2;Fiber*2','Fiber Out*8=Fiber;~LAN=Ethernet'],
+['Megapixel VR','HELIOS Tile Processor','fiber','Fiber*2','~LED Out*8=Ethernet'],
+['Martin','P3-300 System Controller','led','DVI;HDMI;SDI','~P3 Out*4=Ethernet;~LAN=Ethernet']
+],
+ton:[
+['Generisch','Mikrofon','mic','','XLR=Analog'],
+['Generisch','DI-Box','conv','Klinke=Line','XLR=Analog;Thru=Line'],
+['Generisch','Notebook Zuspieler','laptop','','Klinke=Line;USB;~LAN=Ethernet/Dante'],
+['Generisch','Aktivlautsprecher','spk','XLR In=Analog/AES3;Strom=Power','Link=Analog'],
+['Generisch','Passivlautsprecher','spk','Speakon=Speaker','Link=Speaker'],
+['Generisch','Audio-Wandler (frei wählbar)','conv','In=Analog/Line/RCA/AES3/SPDIF/Dante/MADI/AES50/USB','Out=Analog/Line/RCA/AES3/SPDIF/Dante/MADI/AES50/USB'],
+['Generisch','In-Ear Sender','wireless','In*2=Analog','~LAN=Ethernet'],
+['Shure','ULXD4Q Empfänger','wireless','','XLR*4=Analog;~Dante*2=Dante'],
+['Shure','Axient AD4Q','wireless','','XLR*4=Analog/AES3;~Dante*2=Dante'],
+['Sennheiser','EW-DX EM 4 Dante','wireless','','XLR*4=Analog;~Dante*2=Dante'],
+['Yamaha','CL5','mixer','Omni In*8=Analog','Omni Out*8=Analog;AES/EBU Out=AES3;~Dante*2=Dante'],
+['Yamaha','QL5','mixer','Analog*32','Omni Out*16=Analog;~Dante*2=Dante'],
+['Yamaha','DM3','mixer','Analog*16','Omni Out*8=Analog;~Dante*2=Dante'],
+['Yamaha','Rio3224-D2','stagebox','Analog*32','Analog*16@Out;AES/EBU Out=AES3;~Dante*2=Dante'],
+['Yamaha','Rio1608-D2','stagebox','Analog*16','Analog*8@Out;~Dante*2=Dante'],
+['Yamaha','Tio1608-D2','stagebox','Analog*16','Analog*8@Out;~Dante*2=Dante'],
+['Allen & Heath','dLive S5000 Surface','mixer','Local In*8=Analog','Local Out*8=Analog;~gigaACE*2=gigaACE'],
+['Allen & Heath','dLive DM64 MixRack','stagebox','Analog*64','Analog*32@Out;~gigaACE*2=gigaACE;~DX*4=DX'],
+['Allen & Heath','dLive CDM48','stagebox','Analog*48','Analog*24@Out;~gigaACE*2=gigaACE'],
+['Allen & Heath','Avantis','mixer','Analog*12','Analog*12@Out;~gigaACE=gigaACE;~SLink=SLink'],
+['Allen & Heath','SQ-6','mixer','Analog*24','Analog*14@Out;~SLink=SLink;USB'],
+['Allen & Heath','SQ-7','mixer','Analog*32','Analog*16@Out;~SLink=SLink;USB'],
+['Allen & Heath','DX168','stagebox','Analog*16','Analog*8@Out;~DX*2=DX'],
+['Allen & Heath','GX4816','stagebox','Analog*48','Analog*16@Out;~SLink=SLink'],
+['Allen & Heath','AR2412','stagebox','Analog*24','Analog*12@Out;~dSnake=SLink'],
+['DiGiCo','SD12','mixer','Analog*8','Analog*8@Out;~MADI*2=MADI'],
+['DiGiCo','Quantum 338','mixer','Analog*8','Analog*8@Out;~MADI*4=MADI;~Optocore*2=Optocore'],
+['DiGiCo','SD-Rack','stagebox','Analog*56','Analog*56@Out;~MADI*2=MADI;~Optocore*2=Optocore'],
+['DiGiCo','SD-Mini Rack','stagebox','Analog*32','Analog*16@Out;~MADI*2=MADI'],
+['Midas','PRO2','mixer','Analog*8','Analog*8@Out;~AES50*6=AES50'],
+['Midas','M32','mixer','Analog*32','Analog*16@Out;~AES50*2=AES50;USB'],
+['Midas','DL16','stagebox','Analog*16','Analog*8@Out;~AES50*2=AES50'],
+['Midas','DL32','stagebox','Analog*32','Analog*16@Out;~AES50*2=AES50'],
+['Behringer','X32','mixer','Analog*32','Analog*16@Out;~AES50*2=AES50;USB'],
+['Behringer','WING','mixer','Analog*8','Analog*8@Out;~AES50*3=AES50;USB'],
+['Behringer','S16','stagebox','Analog*16','Analog*8@Out;~AES50*2=AES50'],
+['Pioneer DJ','CDJ-3000','cdj','','Audio L/R=RCA;Digital=SPDIF;~Link=Ethernet'],
+['Pioneer DJ','DJM-A9','djm','CH*4=RCA;Mic*2=Analog','Master=Analog;Booth=Line;Rec=RCA;USB;~Link=Ethernet'],
+['Pioneer DJ','DJM-900NXS2','djm','CH*4=RCA;Mic*2=Analog','Master=Analog;Booth=Line;Rec=RCA;USB'],
+['Pioneer DJ','DJM-V10','djm','CH*6=RCA;Mic*2=Analog','Master=Analog;Booth=Line;USB'],
+['Denon DJ','SC6000 Prime','cdj','','Audio L/R=RCA;Digital=SPDIF;~Link=Ethernet'],
+['Technics','SL-1210 MK7','cdj','','Phono L/R=RCA'],
+['Rane','Seventy-Two MKII','djm','CH*2=RCA','Master=Analog;Booth=Line'],
+['d&b audiotechnik','D80','amp','Analog*4;AES/EBU*2=AES3','Speakon*4=Speaker;~LAN=Ethernet'],
+['d&b audiotechnik','40D','amp','Analog*4;AES/EBU*2=AES3','Speakon*4=Speaker;~LAN=Ethernet'],
+['L-Acoustics','LA12X','amp','Analog*4;AES/EBU*2=AES3','Speakon*4=Speaker;~AVB*2=AVB'],
+['L-Acoustics','LA4X','amp','Analog*4;AES/EBU*2=AES3','Speakon*4=Speaker;~AVB*2=AVB'],
+['Audinate','Dante AVIO Analog Out 2ch','conv','~Dante=Dante','XLR*2=Analog'],
+['Audinate','Dante AVIO Analog In 2ch','conv','XLR*2=Analog','~Dante=Dante'],
+['Audinate','Dante AVIO USB','conv','USB','~Dante=Dante'],
+['RME','MADIface USB','iface','USB','~MADI=MADI'],
+['Focusrite','RedNet A16R','iface','Analog*16','Analog*16@Out;~Dante*2=Dante']
+],
+licht:[
+['Generisch','Moving Head','fixture','DMX In=DMX;Strom=Power','DMX Thru=DMX'],
+['Generisch','LED-Scheinwerfer','fixture','DMX In=DMX;Strom=Power','DMX Thru=DMX'],
+['Generisch','LED-Bar / Pixel','fixture','DMX In=DMX/Art-Net/sACN;Strom=Power','DMX Thru=DMX'],
+['Generisch','Dimmer-Pack','fixture','DMX In=DMX','DMX Thru=DMX'],
+['Generisch','Nebelmaschine / Hazer','fixture','DMX In=DMX','DMX Thru=DMX'],
+['Generisch','DMX-Splitter 1:6','split','DMX','DMX*6@DMX Out'],
+['Generisch','Timecode-Quelle','ctrl','','Timecode;~LAN=Ethernet'],
+['MA Lighting','grandMA3 full-size','desk','Timecode;MIDI In=MIDI','DMX*8@DMX;MIDI Out=MIDI;~Netz*4=Ethernet'],
+['MA Lighting','grandMA3 light','desk','Timecode;MIDI In=MIDI','DMX*4@DMX;~Netz*4=Ethernet'],
+['MA Lighting','grandMA3 compact XT','desk','Timecode;MIDI In=MIDI','DMX*4@DMX;~Netz*2=Ethernet'],
+['MA Lighting','grandMA3 onPC command wing','desk','','DMX*2@DMX;USB;~Netz=Ethernet'],
+['MA Lighting','grandMA2 full-size','desk','Timecode;MIDI In=MIDI','DMX*4@DMX;~Netz*2=Ethernet'],
+['MA Lighting','grandMA3 Processing Unit L','npu','','~Netz*4=Ethernet'],
+['MA Lighting','grandMA3 Processing Unit M','npu','','~Netz*2=Ethernet'],
+['MA Lighting','grandMA3 Processing Unit XL','npu','','~Netz*4=Ethernet;~Fiber*2=Fiber'],
+['MA Lighting','grandMA2 NPU','npu','','~Netz*2=Ethernet;DMX*2@DMX'],
+['MA Lighting','grandMA3 xPort Node 2Port','node','','~Netz*2=Ethernet;DMX*2@DMX'],
+['ChamSys','MagicQ MQ500M Stadium','desk','Timecode;MIDI In=MIDI;Audio=Line','DMX*4@DMX;~Netz*2=Ethernet'],
+['ChamSys','MagicQ MQ250M','desk','Timecode;MIDI In=MIDI','DMX*4@DMX;~Netz*2=Ethernet'],
+['ChamSys','MagicQ MQ80','desk','','DMX*4@DMX;~Netz=Ethernet'],
+['ChamSys','QuickQ 30','desk','','DMX*2@DMX;~Netz=Ethernet'],
+['ChamSys','QuickQ 20','desk','','DMX@DMX;~Netz=Ethernet'],
+['ChamSys','MagicQ Extra Wing Compact','desk','USB','DMX*4@DMX'],
+['ChamSys','GeNetix GN10','node','','~Netz=Ethernet;DMX*10@DMX'],
+['Avolites','Arena','desk','Timecode;MIDI In=MIDI','DMX*4@DMX;~Netz*2=Ethernet'],
+['Luminex','LumiNode 1','node','','~Netz=Ethernet;DMX'],
+['Luminex','LumiNode 2','node','','~Netz*2=Ethernet;DMX*2@DMX'],
+['Luminex','LumiNode 4','node','','~Netz*2=Ethernet;DMX*4@DMX'],
+['Luminex','LumiNode 12','node','','~Netz*2=Ethernet;~SFP=Fiber;DMX*12@DMX'],
+['Luminex','LumiSplit 2.10','split','DMX In*2=DMX','DMX*10@DMX Out'],
+['Obsidian Control','NETRON EN12','node','','~Netz*2=Ethernet;DMX*12@DMX'],
+['Obsidian Control','NETRON EN6 IP','node','','~Netz*2=Ethernet;DMX*6@DMX'],
+['Obsidian Control','NETRON EN4','node','','~Netz=Ethernet;DMX*4@DMX'],
+['Obsidian Control','NETRON RDM10','split','DMX In*2=DMX','DMX*10@DMX Out'],
+['Swisson','XND-8','node','','~Netz*2=Ethernet;DMX*8@DMX'],
+['Swisson','XND-4','node','','~Netz*2=Ethernet;DMX*4@DMX'],
+['Swisson','XSP-5R','split','DMX','DMX*5@DMX Out'],
+['ELC Lighting','dmXLAN Node8','node','','~Netz=Ethernet;DMX*8@DMX'],
+['ELC Lighting','dmXLAN Node4','node','','~Netz=Ethernet;DMX*4@DMX'],
+['MADRIX','MADRIX 5 PC','server','Audio In=Line;Timecode;MIDI In=MIDI','~Netz=Ethernet/Art-Net/sACN','',['bild']],
+['MADRIX','LUNA 8','node','','~Netz=Ethernet;DMX*8@DMX','',['bild']],
+['MADRIX','STELLA','node','','~Netz=Ethernet;Pixel Out*2=SPI','',['bild']],
+['follow-me','follow-me 3D SIX','follow','DMX In=DMX;Timecode','DMX*2@DMX Out;~Netz*2=Ethernet'],
+['follow-me','Operator-Station','ctrl','','USB;~Netz=Ethernet'],
+['Robe','RoboSpot BaseStation','follow','DMX In=DMX','DMX Out=DMX;~Netz*2=Ethernet'],
+['Robe','RoboSpot MotionCamera','follow','','~Netz=PoE'],
+['Robe','FORTE','fixture','DMX In=DMX;~Netz=Ethernet;Strom=Power','DMX Thru=DMX'],
+['zactrack','zactrack SMART','follow','DMX In=DMX','DMX*4@DMX Out;~Netz*2=Ethernet'],
+['zactrack','Antenne','follow','','~Netz=PoE'],
+['BlackTrax','BlackTrax Server','follow','','~Netz*2=Ethernet'],
+['Martin','P3-300 System Controller','led','DVI;HDMI;SDI','~P3 Out*4=Ethernet;DMX Out=DMX;~LAN=Ethernet'],
+['Martin','MAC Ultra Performance','fixture','DMX In=DMX;~Netz=Ethernet;Strom=Power','DMX Thru=DMX']
+],
+netz:[
+['Luminex','GigaCore 10','switch','~Port*4=Ethernet/PoE','~Port*4=Ethernet/PoE;~SFP*2=Fiber','managed'],
+['Luminex','GigaCore 12','switch','~Port*4=Ethernet/PoE','~Port*4=Ethernet/PoE;~SFP*4=Fiber','managed'],
+['Luminex','GigaCore 16Xt','switch','~Port*6=Ethernet/PoE','~Port*6=Ethernet/PoE;~SFP*4=Fiber','managed'],
+['Luminex','GigaCore 26i','switch','~Port*10=Ethernet/PoE','~Port*10=Ethernet/PoE;~SFP*6=Fiber','managed'],
+['Luminex','GigaCore 30i','switch','~Port*12=Ethernet/PoE','~Port*12=Ethernet/PoE;~SFP*6=Fiber','managed'],
+['Netgear','AV Line M4250-10G2F-PoE+','switch','~Port*4=Ethernet/PoE','~Port*4=Ethernet/PoE;~SFP*2=Fiber','managed'],
+['Netgear','AV Line M4250-26G4F-PoE+','switch','~Port*12=Ethernet/PoE','~Port*12=Ethernet/PoE;~SFP*4=Fiber','managed'],
+['Netgear','AV Line M4250-40G8F-PoE+','switch','~Port*20=Ethernet/PoE','~Port*20=Ethernet/PoE;~SFP*8=Fiber','managed'],
+['Netgear','M4300-52G','switch','~Port*24=Ethernet','~Port*24=Ethernet;~SFP*4=Fiber','managed'],
+['Netgear','GS305','switch','~Port*2=Ethernet','~Port*3=Ethernet','unmanaged'],
+['Netgear','GS308','switch','~Port*4=Ethernet','~Port*4=Ethernet','unmanaged'],
+['Netgear','GS108','switch','~Port*4=Ethernet','~Port*4=Ethernet','unmanaged'],
+['Netgear','GS116','switch','~Port*8=Ethernet','~Port*8=Ethernet','unmanaged'],
+['HPE Aruba','2930F 24G PoE+ 4SFP','switch','~Port*12=Ethernet/PoE','~Port*12=Ethernet/PoE;~SFP*4=Fiber','managed'],
+['HPE Aruba','2930F 48G PoE+ 4SFP','switch','~Port*24=Ethernet/PoE','~Port*24=Ethernet/PoE;~SFP*4=Fiber','managed'],
+['HPE Aruba','CX 6100 24G 4SFP+','switch','~Port*12=Ethernet','~Port*12=Ethernet;~SFP*4=Fiber','managed'],
+['HPE Aruba','Instant On 1930 24G','switch','~Port*12=Ethernet','~Port*12=Ethernet;~SFP*4=Fiber','smart managed'],
+['HPE','OfficeConnect 1820 8G','switch','~Port*4=Ethernet','~Port*4=Ethernet','smart managed'],
+['HPE','OfficeConnect 1420 24G','switch','~Port*12=Ethernet','~Port*12=Ethernet','unmanaged'],
+['Cisco','CBS350-24P-4G','switch','~Port*12=Ethernet/PoE','~Port*12=Ethernet/PoE;~SFP*4=Fiber','managed'],
+['Generisch','Medienkonverter Kupfer/Glas','fiber','~Kupfer=Ethernet','~Glas=Fiber'],
+['Generisch','Router / Firewall','router','~WAN=Ethernet','~LAN*4=Ethernet'],
+['Generisch','WLAN Access Point','ap','~LAN=PoE/Ethernet',''],
+['Generisch','Patchfeld 12-fach','patch','~Port*6=Ethernet','~Port*6=Ethernet'],
+['Generisch','Tactical Fiber 4-fach','fiber','~Faser*2=Fiber','~Faser*2=Fiber'],
+['Generisch','Steuer-PC / Laptop','laptop','','~LAN=Ethernet'],
+['Generisch','Server / NAS','server','','~LAN*2=Ethernet']
+]};
+function parsePorts(spec,cnt){const out=[];if(!spec)return out;
+  for(let p of spec.split(';')){p=p.trim();if(!p)continue;let io=false;if(p[0]==='~'){io=true;p=p.slice(1)}
+    let name='',types=p,n=1,m;const eq=p.indexOf('=');if(eq>=0){name=p.slice(0,eq);types=p.slice(eq+1)}
+    if(name&&(m=name.match(/^(.*)\*(\d+)$/))){name=m[1];n=+m[2]}
+    if(!name&&(m=types.match(/^(.*?)\*(\d+)(?:@(.*))?$/))){types=m[1];n=+m[2];name=m[3]||''}
+    else if(!name&&(m=types.match(/^(.*?)@(.*)$/))){types=m[1];name=m[2]}
+    const t=types.split('/').map(s=>s.trim()).filter(Boolean);const base=name||t[0];
+    for(let i=0;i<n;i++){let lab=base;if(n>1){cnt[base]=(cnt[base]||0)+1;lab=base+' '+cnt[base]}
+      out.push({id:uid(),n:lab,t:[...t],s:t.length>1?null:t[0],io})}}
+  return out}
+const BUILTIN=[];
+for(const g of GWK)RAW[g].forEach(r=>BUILTIN.push({id:g+':'+r[0]+':'+r[1],gw:g,also:r[6]||[],mfr:r[0],model:r[1],cat:r[2],ins:r[3],outs:r[4],tag:r[5]||''}));
+let CUSTOM=[];  // eigene Geräte
+function rowsSpec(rows,col){return rows.filter(r=>(col==='ins'?r.d==='in':r.d!=='in')&&r.t.trim()).map(r=>{const c=Math.max(1,Math.min(128,+r.c||1));const nm=(r.n||'').trim().replace(/[=;*~@]/g,' ');return (r.d==='io'?'~':'')+(nm?nm+(c>1?'*'+c:'')+'=':'')+r.t.replace(/[;=*~@]/g,'').trim()+(!nm&&c>1?'*'+c:'')}).join(';')}
+function tplPorts(t){const c={};if(t.rows)return{ins:parsePorts(rowsSpec(t.rows,'ins'),c),outs:parsePorts(rowsSpec(t.rows,'outs'),c)};return{ins:parsePorts(t.ins,c),outs:parsePorts(t.outs,c)}}
+const allTpl=()=>[...BUILTIN,...CUSTOM];
+const tplById=id=>allTpl().find(t=>t.id===id);
+
+/* ---------- Zustand ---------- */
+const LS='wire.v1',LSD='wire.dev';
+const G0=()=>({nodes:[],links:[],zp:{}});
+function blank(){return{v:1,id:uid(),name:'Neues Projekt',client:'',date:todayStr(),note:'',
+  zones:[{id:'z1',name:'Bühne',c:'#DC325A'},{id:'z2',name:'FOH',c:'#4FD1FF'},{id:'z3',name:'Back of House',c:'#8B7BFF'}],
+  gw:{bild:G0(),ton:G0(),licht:G0(),netz:G0()},views:{}}}
+let S,cur='ov',sel=null,tab='lib',hist=[],fut=[],libQ='',libAll=false,addZone='';
+try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.gw&&j.zones)S=j}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(LSD));if(Array.isArray(d))CUSTOM=d}catch(e){}
+try{const c=localStorage.getItem('wire.cur');if(c&&(c==='ov'||GW[c]))cur=c}catch(e){}
+if(!S){S=blank();demo(S)}
+S.views=S.views||{};
+const G=()=>S.gw[cur];
+const zr=(g,z)=>{if(!g.zp[z.id]){const i=S.zones.indexOf(z);let x=i*1040;const xs=Object.values(g.zp).map(r=>r.x+r.w);if(xs.length&&i>=Object.keys(g.zp).length)x=Math.max(...xs)+60;g.zp[z.id]={x,y:0,w:980,h:660}}return g.zp[z.id]};
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}},250)}
+const snap=()=>JSON.stringify({zones:S.zones,gw:S.gw,opt:S.opt,name:S.name,client:S.client,date:S.date,note:S.note});
+function pushH(){hist.push(snap());if(hist.length>80)hist.shift();fut=[]}
+function restore(s){const o=JSON.parse(s);Object.assign(S,o)}
+function mut(fn,keepPanel){pushH();fn();VC={};save();render(keepPanel)}
+function undo(){if(!hist.length)return toast('Nichts rückgängig zu machen');fut.push(snap());restore(hist.pop());VC={};sel=null;save();render()}
+function redo(){if(!fut.length)return;hist.push(snap());restore(fut.pop());VC={};sel=null;save();render()}
+
+/* ---------- Knoten & Kabel ---------- */
+const W=224,RH=20,GRID=20;
+const hh=n=>n.ip?64:44;
+const opt=()=>S.opt||(S.opt={grid:true,route:'curve'});
+const snapv=v=>opt().grid?Math.round(v/GRID)*GRID:Math.round(v);
+let VC={};const gkOf=g=>GWK.find(k=>S.gw[k]===g);
+function inst(ref){const r=[];if(!ref)return r;GWK.forEach(k=>S.gw[k].nodes.forEach(n=>{if(n.ref===ref)r.push([k,n])}));return r}
+function syncFrom(n){if(!n||!n.ref)return;inst(n.ref).forEach(([k,o])=>{if(o===n)return;['name','ip','mfr','model','cat','note'].forEach(f=>o[f]=n[f]);o.ins=JSON.parse(JSON.stringify(n.ins));o.outs=JSON.parse(JSON.stringify(n.outs))});VC={}}
+function extUse(gk,n,pid){const r=[];if(!n||!n.ref)return r;inst(n.ref).forEach(([k,o])=>{if(k===gk)return;const g=S.gw[k];g.links.forEach(l=>{let ot=null;if(l.a.n===o.id&&l.a.p===pid)ot=l.b;else if(l.b.n===o.id&&l.b.p===pid)ot=l.a;if(ot){const on=nodeById(g,ot.n),op=portOf(g,ot);if(on)r.push({k,on,op,l})}})});return r}
+const ipOk=v=>{const m=String(v||'').trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(\/(\d{1,2}))?$/);return !!m&&[1,2,3,4].every(i=>+m[i]<=255)&&(!m[6]||+m[6]<=32)};
+function mkNode(t,x,y,g){const p=tplPorts(t);let name=t.model;const same=g?g.nodes.filter(n=>n.model===t.model).length:0;if(same)name+=' '+(same+1);
+  return{id:uid(),tpl:t.id,custom:!!t.rows,name,mfr:t.mfr,model:t.model,cat:t.cat,ip:'',x:Math.round(x/20)*20,y:Math.round(y/20)*20,ins:p.ins,outs:p.outs,note:'',compact:p.ins.length+p.outs.length>18}}
+const nodeById=(g,id)=>g.nodes.find(n=>n.id===id);
+const portOf=(g,e)=>{const n=nodeById(g,e.n);return n&&n[e.s].find(p=>p.id===e.p)};
+const linkAt=(g,n,s,p)=>g.links.find(l=>(l.a.n===n&&l.a.p===p)||(l.b.n===n&&l.b.p===p));
+function vis(g,n,s){const ck=n.id+'|'+s;if(VC[ck])return VC[ck];return VC[ck]=vis0(g,n,s)}
+function vis0(g,n,s){const arr=n[s];if(!n.compact)return arr.map((p,i)=>i);
+  const used=new Set();g.links.forEach(l=>{if(l.a.n===n.id)used.add(l.a.p);if(l.b.n===n.id)used.add(l.b.p)});if(n.ref){const gk=gkOf(g);arr.forEach(p=>{if(extUse(gk,n,p.id).length)used.add(p.id)})}
+  const seen=new Set(),r=[];arr.forEach((p,i)=>{const k=p.t.join('/')+(p.io?'~':'');if(used.has(p.id))r.push(i);else if(!seen.has(k)){seen.add(k);r.push(i)}});return r}
+function hiddenCount(g,n){return n.compact?n.ins.length+n.outs.length-vis(g,n,'ins').length-vis(g,n,'outs').length:0}
+function nodeH(g,n){return hh(n)+Math.max(vis(g,n,'ins').length,vis(g,n,'outs').length,1)*RH+12+(hiddenCount(g,n)?16:0)}
+function portXY(g,n,s,pid){const i=n[s].findIndex(p=>p.id===pid);const r=vis(g,n,s).indexOf(i);return{x:n.x+(s==='ins'?0:W),y:n.y+hh(n)+6+Math.max(r,0)*RH+RH/2}}
+const pdir=(p,s)=>p.io?'io':(s==='ins'?'in':'out');
+function cands(p){return p.s?[p.s]:p.t}
+function bestPair(pa,pb){let best=null,rank=9;for(const a of cands(pa))for(const b of cands(pb)){const c=compat(a,b);const r=c==='ok'?(a===b?0:1):c==='adapter'?2:3;if(r<rank){rank=r;best={a,b,st:c}}}return best||{a:pa.t[0],b:pb.t[0],st:'bad'}}
+function linkInfo(g,l){const pa=portOf(g,l.a),pb=portOf(g,l.b);if(!pa||!pb)return{st:'bad',sig:'?'};const bp=bestPair(pa,pb);
+  let sig=bp.a;if(bp.st==='ok'&&bp.a!==bp.b)sig=(bp.a==='Ethernet'||bp.a==='PoE')?bp.b:bp.a;
+  const isNet=NET.has(bp.a)||NET.has(bp.b)||(pa.io&&pb.io);const pr=isNet&&Array.isArray(l.proto)&&l.proto.length?l.proto:null;
+  return{st:bp.st,sig,ta:bp.a,tb:bp.b,multi:!pa.s&&pa.t.length>1||!pb.s&&pb.t.length>1,isNet,proto:pr,disp:pr?pr.join(' + '):sn(sig),dc:pr?scol(pr[0]):scol(sig)}}
+function connect(g,e1,e2){
+  if(e1.n===e2.n)return toast('Ein Gerät kann nicht mit sich selbst verbunden werden');
+  const p1=portOf(g,e1),p2=portOf(g,e2);let d1=pdir(p1,e1.s),d2=pdir(p2,e2.s);
+  let a=e1,b=e2,pa=p1,pb=p2;
+  if(d1==='in'&&d2!=='in'){a=e2;b=e1;pa=p2;pb=p1}
+  else if(d1==='in'&&d2==='in')return toast('Zwei Eingänge lassen sich nicht verbinden');
+  else if(d1==='out'&&d2==='out')return toast('Zwei Ausgänge lassen sich nicht verbinden');
+  const n1=nodeById(g,a.n),n2=nodeById(g,b.n),both=!!(n1.ref&&n2.ref);
+  for(const[nn,e,pp]of[[n1,a,pa],[n2,b,pb]]){const ex=extUse(cur,nn,e.p).filter(x=>!(both&&x.k==='netz'&&x.on.ref));if(ex.length)return toast(nn.name+' · '+pp.n+' ist schon belegt: '+ex[0].on.name+' ('+GW[ex[0].k].n+')')}
+  pushH();VC={};
+  let tg=g,ta=a,tb=b;if(both&&cur!=='netz'){const i1=inst(n1.ref).find(([k])=>k==='netz'),i2=inst(n2.ref).find(([k])=>k==='netz');if(i1&&i2){tg=S.gw.netz;ta={...a,n:i1[1].id};tb={...b,n:i2[1].id}}}
+  const clr=gg=>{gg.links=gg.links.filter(l=>!(l.a.p===a.p||l.b.p===a.p||l.a.p===b.p||l.b.p===b.p))};clr(g);if(tg!==g)clr(tg);
+  const bp=bestPair(pa,pb);if(pa.t.length>1&&!pa.s)pa.s=bp.a;if(pb.t.length>1&&!pb.s)pb.s=bp.b;syncFrom(n1);syncFrom(n2);
+  const l={id:uid(),a:ta,b:tb,len:'',lab:''};tg.links.push(l);sel=tg===g?{k:'link',id:l.id}:null;if(tg!==g)toast('Verbindung zwischen Verteilern wird im Netzwerk-Plan geführt und hier mit angezeigt');
+  if(bp.st==='bad')toast('Achtung: '+sn(bp.a)+' passt nicht auf '+sn(bp.b)+' – Wandler einplanen');
+  else if(bp.st==='adapter'&&tg===g)toast('Hinweis: '+sn(bp.a)+' → '+sn(bp.b)+' braucht einen Adapter');
+  save();render()}
+function zoneOf(g,n){const cx=n.x+W/2,cy=n.y+20;for(const z of S.zones){const r=zr(g,z);if(cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h)return z}return null}
+function freeSpot(g,r,h){for(let y=r.y+52;y<r.y+r.h-40;y+=40)for(let x=r.x+24;x<r.x+r.w-W-10;x+=W+40){if(!g.nodes.some(n=>x<n.x+W+20&&x+W+20>n.x&&y<n.y+nodeH(g,n)+20&&y+h+20>n.y))return{x,y}}return{x:r.x+24+Math.random()*80,y:r.y+52+Math.random()*80}}
+function addNode(id,pos){const t=tplById(id);if(!t)return;const g=G();
+  mut(()=>{const n=mkNode(t,0,0,g);let p=pos;
+    if(!p){const z=S.zones.find(z=>z.id===addZone);if(z)p=freeSpot(g,zr(g,z),nodeH(g,n));else{const v=view(),st=$('#svg').getBoundingClientRect();p={x:(st.width/2-v.x)/v.k-W/2,y:(st.height/2-v.y)/v.k-60}}}
+    if(!pos){let k=0;const h=nodeH(g,n);while(k++<40&&g.nodes.some(o=>p.x<o.x+W+16&&p.x+W+16>o.x&&p.y<o.y+nodeH(g,o)+16&&p.y+h+16>o.y)){p={x:p.x+(k%4===0?-3*(W+70):W+70),y:p.y+(k%4===0?h+40:0)}}}
+    n.x=snapv(p.x);n.y=snapv(p.y);g.nodes.push(n);sel={k:'node',id:n.id}},true)}
+function delSel(){if(!sel||cur==='ov')return;const g=G();const dn=sel.k==='node'&&nodeById(g,sel.id);if(dn&&dn.ref)toast('Gemeinsamer Verteiler nur aus '+GW[cur].n+' entfernt – in den anderen Gewerken bleibt er');mut(()=>{if(sel.k==='node'){g.nodes=g.nodes.filter(n=>n.id!==sel.id);g.links=g.links.filter(l=>l.a.n!==sel.id&&l.b.n!==sel.id)}else g.links=g.links.filter(l=>l.id!==sel.id);sel=null})}
+function dupSel(){if(!sel||sel.k!=='node')return;const g=G();const n=nodeById(g,sel.id);mut(()=>{const c=JSON.parse(JSON.stringify(n));c.id=uid();c.x+=30;c.y+=30;c.name=n.name+' (Kopie)';delete c.ref;c.x=snapv(c.x);c.y=snapv(c.y);[...c.ins,...c.outs].forEach(p=>p.id=uid());g.nodes.push(c);sel={k:'node',id:c.id}})}
+
+/* ---------- Beispiel ---------- */
+function demo(s){const T=id=>BUILTIN.find(t=>t.id===id);
+  const L=(g,na,pa,nb,pb)=>{const fa=na.outs.find(p=>p.n===pa)||na.ins.find(p=>p.n===pa),fb=nb.ins.find(p=>p.n===pb)||nb.outs.find(p=>p.n===pb);
+    const sa=na.outs.includes(fa)?'outs':'ins',sb=nb.ins.includes(fb)?'ins':'outs';const bp=bestPair(fa,fb);if(fa.t.length>1)fa.s=bp.a;if(fb.t.length>1)fb.s=bp.b;
+    g.links.push({id:uid(),a:{n:na.id,s:sa,p:fa.id},b:{n:nb.id,s:sb,p:fb.id},len:'',lab:''})};
+  let g=s.gw.bild;g.zp={z2:{x:0,y:0,w:980,h:660},z1:{x:1040,y:0,w:980,h:660},z3:{x:2080,y:0,w:980,h:660}};
+  const nb=mkNode(T('bild:Generisch:Notebook'),40,90),as=mkNode(T('bild:Analog Way:Ascender 32 – 4K'),380,70),
+    cv=mkNode(T('bild:Generisch:Signalwandler (frei wählbar)'),1100,150),pj=mkNode(T('bild:Barco:UDX-4K32'),1440,130),mo=mkNode(T('bild:Generisch:Vorschaumonitor SDI'),720,420);
+  nb.name='Notebook Präsentation';pj.name='Projektor Hauptleinwand';cv.name='Wandler SDI → HDMI';
+  g.nodes.push(nb,as,cv,pj,mo);L(g,nb,'Video Out',as,'HDMI 1');L(g,as,'SDI Out 1',cv,'In');cv.outs[0].s='HDMI';L(g,cv,'Out',pj,'HDMI');L(g,as,'SDI Out 2',mo,'SDI');
+  g.links[1].len='60';g.links[1].lab='V-01';
+  g=s.gw.licht;const ma=mkNode(T('licht:MA Lighting:grandMA3 light'),1100,90),gc=mkNode(T('netz:Luminex:GigaCore 10'),1440,80),
+    ln=mkNode(T('licht:Luminex:LumiNode 4'),60,90),mh=mkNode(T('licht:Generisch:Moving Head'),420,90),mh2=mkNode(T('licht:Generisch:Moving Head'),420,260);
+  g.nodes.push(ma,gc,ln,mh,mh2);L(g,ma,'Netz 1',gc,'Port 1');L(g,gc,'Port 5',ln,'Netz 1');L(g,ln,'DMX 1',mh,'DMX In');L(g,mh,'DMX Thru',mh2,'DMX In');
+  g=s.gw.ton;const mic=mkNode(T('ton:Generisch:Mikrofon'),60,90),rio=mkNode(T('ton:Yamaha:Rio3224-D2'),360,60),cl=mkNode(T('ton:Yamaha:CL5'),1100,90);
+  g.nodes.push(mic,rio,cl);L(g,mic,'XLR',rio,'Analog 1');L(g,rio,'Dante 1',cl,'Dante 1');
+  s.name='Beispielprojekt';s.sample=true}
+
+/* ---------- Ansicht ---------- */
+function view(){return S.views[cur]||(S.views[cur]={x:40,y:60,k:.7})}
+function fit(box){const st=$('#svg').getBoundingClientRect();if(!st.width)return;const g=G();
+  if(!box){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;const add=(a,b,c,d)=>{x1=Math.min(x1,a);y1=Math.min(y1,b);x2=Math.max(x2,c);y2=Math.max(y2,d)};
+    S.zones.forEach(z=>{const r=zr(g,z);add(r.x,r.y,r.x+r.w,r.y+r.h)});g.nodes.forEach(n=>add(n.x,n.y,n.x+W,n.y+nodeH(g,n)));box={x:x1,y:y1,w:x2-x1,h:y2-y1}}
+  const pad=50,k=Math.min(2,Math.max(.15,Math.min((st.width-pad*2)/box.w,(st.height-pad*2-40)/box.h)));
+  S.views[cur]={k,x:(st.width-box.w*k)/2-box.x*k,y:(st.height-box.h*k)/2-box.y*k+20};renderCanvas()}
+function focusZone(zid){const z=S.zones.find(z=>z.id===zid);if(!z)return;fit(zr(G(),z));addZone=zid}
+
+/* ---------- SVG ---------- */
+function svgBody(gk,o={}){VC={};const g=S.gw[gk],x=!!o.exp||document.body.classList.contains('x');let s='';
+  for(const z of S.zones){if(o.zf&&!o.zf.has(z.id))continue;const r=zr(g,z);s+=`<g><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="16" fill="${esc(z.c)}" fill-opacity=".07" stroke="${esc(z.c)}" stroke-opacity=".65" stroke-width="2" stroke-dasharray="8 7"/>
+<g data-z="${z.id}" style="cursor:move"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="40" rx="16" fill="${esc(z.c)}" fill-opacity=".28"/><text x="${r.x+18}" y="${r.y+27}" fill="#fff" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="18">${esc(z.name)}</text></g>
+${o.export?'':`<path data-zr="${z.id}" d="M${r.x+r.w-6} ${r.y+r.h-26}v20h-20" stroke="${esc(z.c)}" stroke-width="4" fill="none" style="cursor:nwse-resize"/><rect data-zr="${z.id}" x="${r.x+r.w-30}" y="${r.y+r.h-30}" width="30" height="30" fill="transparent" style="cursor:nwse-resize"/>`}</g>`}
+  const items=[];
+  g.links.forEach(l=>{const na=nodeById(g,l.a.n),nb=nodeById(g,l.b.n);if(!na||!nb)return;items.push({id:l.id,l,lg:g,na,nb,A:portXY(g,na,l.a.s,l.a.p),B:portXY(g,nb,l.b.s,l.b.p),dA:l.a.s==='outs'?1:-1,dB:l.b.s==='outs'?1:-1})});
+  if(gk!=='netz'){const N=S.gw.netz;N.links.forEach(l=>{const xa=nodeById(N,l.a.n),xb=nodeById(N,l.b.n);if(!xa||!xb||!xa.ref||!xb.ref)return;const na=g.nodes.find(n=>n.ref===xa.ref),nb=g.nodes.find(n=>n.ref===xb.ref);if(!na||!nb)return;
+    items.push({id:'g_'+l.id,ghost:l.id,l,lg:N,na,nb,A:portXY(g,na,l.a.s,l.a.p),B:portXY(g,nb,l.b.s,l.b.p),dA:l.a.s==='outs'?1:-1,dB:l.b.s==='outs'?1:-1})})}
+  const RT=opt().route==='ortho'?routeAll(g,items):null;
+  for(const it of items){const{l,A,B}=it;let d,mx,my;
+    if(RT&&RT[it.id]){const pts=RT[it.id];d=polyD(pts);let bi=0,bl=-1;for(let i=1;i<pts.length;i++){const ln=Math.abs(pts[i].x-pts[i-1].x)+Math.abs(pts[i].y-pts[i-1].y);if(ln>bl){bl=ln;bi=i}}mx=(pts[bi].x+pts[bi-1].x)/2;my=(pts[bi].y+pts[bi-1].y)/2}
+    else{const c=Math.max(60,Math.abs(B.x-A.x)/2),c1x=A.x+it.dA*c,c2x=B.x+it.dB*c;d=`M${A.x} ${A.y}C${c1x} ${A.y} ${c2x} ${B.y} ${B.x} ${B.y}`;mx=(A.x+3*c1x+3*c2x+B.x)/8;my=(A.y+B.y)/2}
+    const inf=linkInfo(it.lg,l);const on=!it.ghost&&sel&&sel.k==='link'&&sel.id===l.id&&!o.export;
+    const col=inf.st==='bad'?'#ff3b5c':inf.dc;
+    s+=`<g ${it.ghost?`data-gl="${it.ghost}" opacity=".85"`:`data-l="${l.id}"`} style="cursor:pointer"><path d="${d}" stroke="transparent" stroke-width="14" fill="none"/>${on?`<path d="${d}" stroke="#fff" stroke-width="7" fill="none" opacity=".5"/>`:''}<path d="${d}" stroke="${col}" stroke-width="${on?3.6:2.6}" fill="none" stroke-linejoin="round" ${inf.st!=='ok'?'stroke-dasharray="7 6"':''}/>`;
+    let lab=(inf.st==='bad'?'⚠ ':'')+(inf.st==='bad'?sn(inf.sig):inf.disp)+(inf.st==='bad'?' ≠ '+sn(inf.tb):'');if(x&&l.len)lab+=' · '+l.len+' m';if(x&&l.lab)lab+=' · '+l.lab;if(it.ghost)lab+=' · Netzwerk';
+    const lw=lab.length*6.3+14;s+=`<rect x="${mx-lw/2}" y="${my-10}" width="${lw}" height="20" rx="10" fill="#121130" stroke="${col}" stroke-width="1.5"/><text x="${mx}" y="${my+4}" text-anchor="middle" fill="${col}" font-family="Manrope,Arial,sans-serif" font-size="11" font-weight="800">${esc(lab)}</text></g>`}
+  for(const n of g.nodes){const h=nodeH(g,n),on=sel&&sel.k==='node'&&sel.id===n.id&&!o.export,gc=GW[gk];
+    s+=`<g data-n="${n.id}" transform="translate(${n.x},${n.y})" style="cursor:move"><rect width="${W}" height="${h}" rx="11" fill="#1f1e4e" stroke="${on?'#fff':'#3b3a78'}" stroke-width="${on?2.5:1}"/>
+${n.ref?`<rect x="-5" y="-5" width="${W+10}" height="${h+10}" rx="15" fill="none" stroke="#3df0a8" stroke-width="1.6" stroke-dasharray="5 4"/><text x="2" y="-10" fill="#3df0a8" font-family="Manrope,Arial,sans-serif" font-size="10.5" font-weight="800">⇄ gemeinsamer Verteiler · alle Gewerke</text>`:''}
+<path d="M0 11a11 11 0 0 1 11-11h${W-22}a11 11 0 0 1 11 11v${hh(n)-11}h-${W}z" fill="${gc.c}"/>
+<path d="${IC[n.cat]||IC.generic}" transform="translate(9,10) scale(1)" fill="none" stroke="${gc.t}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="19" fill="${gc.t}" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="13">${esc(tr(n.name,24))}</text>
+<text x="40" y="35" fill="${gc.t}" fill-opacity=".85" font-family="Manrope,Arial,sans-serif" font-size="10.5" font-weight="600">${esc(tr(n.mfr+' · '+n.model,32))}</text>${n.ip?`<rect x="40" y="42" width="${Math.min(W-48,String(n.ip).length*7+34)}" height="17" rx="8.5" fill="#121130" fill-opacity=".35"/><text x="48" y="54.5" fill="${gc.t}" font-family="Manrope,Arial,sans-serif" font-size="11" font-weight="800">IP ${esc(tr(n.ip,22))}</text>`:''}`;
+    for(const sd of ['ins','outs'])vis(g,n,sd).forEach((i,r)=>{const p=n[sd][i],y=hh(n)+6+r*RH+RH/2,px=sd==='ins'?0:W,ty=p.s||(p.t.length===1?p.t[0]:null);const col=ty?scol(ty):'#8e8cba';
+      const ex=n.ref?extUse(gk,n,p.id):[];const used=!!linkAt(g,n.id,sd,p.id)||ex.length>0;const ext=ex.filter(q=>!(gk!=='netz'&&q.k==='netz'&&q.on.ref));let lab=p.n;
+      if(ext.length){const q=ext[0];s+=`<text x="${sd==='ins'?-14:W+14}" y="${y+4}" text-anchor="${sd==='ins'?'end':'start'}" fill="${GW[q.k].c}" font-family="Manrope,Arial,sans-serif" font-size="10.5" font-weight="800">${sd==='ins'?'':'→ '}${esc(tr(q.on.name,22))}${q.on.ip?' · '+esc(q.on.ip):''} (${GW[q.k].n})${sd==='ins'?' ←':''}</text>`}const tl=ty?sn(ty):p.t.map(sn).join('/');if(x||!lab.toLowerCase().startsWith((ty||'').toLowerCase()))lab+=' · '+tl;lab=tr(lab,20);
+      s+=p.io?`<rect x="${px-5}" y="${y-5}" width="10" height="10" transform="rotate(45 ${px} ${y})" fill="${used?col:'#1f1e4e'}" stroke="${col}" stroke-width="2"/>`:`<circle cx="${px}" cy="${y}" r="5.5" fill="${used?col:'#1f1e4e'}" stroke="${col}" stroke-width="2"/>`;
+      s+=`<text x="${sd==='ins'?11:W-11}" y="${y+4}" text-anchor="${sd==='ins'?'start':'end'}" fill="${used?'#fff':'#bdbbe6'}" font-family="Manrope,Arial,sans-serif" font-size="10.5" font-weight="${used?700:500}">${esc(lab)}</text>`;
+      if(!o.export)s+=`<circle data-p="${n.id}|${sd}|${p.id}" cx="${px}" cy="${y}" r="10" fill="transparent" style="cursor:crosshair"/>`});
+    const hc=hiddenCount(g,n);if(hc)s+=`<text x="${W/2}" y="${h-8}" text-anchor="middle" fill="#8e8cba" font-family="Manrope,Arial,sans-serif" font-size="10" font-weight="600">+${hc} weitere Ports · Doppelklick zeigt alle</text>`;
+    s+='</g>'}
+  return s}
+function routeAll(g,items){const ST=20,LS=10,boxes=g.nodes.map(n=>({id:n.id,x1:n.x-8,y1:n.y-8,x2:n.x+W+8,y2:n.y+nodeH(g,n)+8}));const V=[],H=[];
+  const hitV=(x,y1,y2,ex)=>boxes.some(b=>!ex.includes(b.id)&&x>b.x1&&x<b.x2&&Math.max(y1,y2)>b.y1&&Math.min(y1,y2)<b.y2);
+  const hitH=(y,x1,x2,ex)=>boxes.some(b=>!ex.includes(b.id)&&y>b.y1&&y<b.y2&&Math.max(x1,x2)>b.x1&&Math.min(x1,x2)<b.x2);
+  const busyV=(x,y1,y2)=>V.some(q=>Math.abs(q.x-x)<LS-1&&Math.max(y1,y2)>q.lo-5&&Math.min(y1,y2)<q.hi+5);
+  const busyH=(y,x1,x2)=>H.some(q=>Math.abs(q.y-y)<LS-1&&Math.max(x1,x2)>q.lo-5&&Math.min(x1,x2)<q.hi+5);
+  const its=items.map(it=>({...it,down:it.B.y>=it.A.y}));
+  its.sort((p,q)=>p.down===q.down?(p.down?q.A.y-p.A.y:p.A.y-q.A.y):(p.down?-1:1));
+  const out={};
+  for(const it of its){const{A,B,dA,dB}=it,ex=[it.na.id,it.nb.id],sA=A.x+dA*ST,sB=B.x+dB*ST;let pts=null,lo,hi,dir;
+    if(dA>0&&dB<0&&sA<=sB){lo=sA;hi=sB;dir=1}else if(dA<0&&dB>0&&sA>=sB){lo=sB;hi=sA;dir=-1}else if(dA>0&&dB>0){lo=Math.max(sA,sB);hi=lo+600;dir=1}else if(dA<0&&dB<0){hi=Math.min(sA,sB);lo=hi-600;dir=-1}
+    if(Math.abs(A.y-B.y)<1&&dA!==dB&&(dA>0?A.x<B.x:A.x>B.x)&&!hitH(A.y,A.x,B.x,ex)&&!busyH(A.y,A.x,B.x))pts=[A,B];
+    if(!pts&&lo!==undefined){let best=null;for(let x=dir>0?lo:hi,k=0;(dir>0?x<=hi:x>=lo)&&k<120;x+=dir*LS,k++){if(busyV(x,A.y,B.y))continue;
+        const okN=!hitV(x,A.y,B.y,[])&&!hitH(A.y,A.x,x,ex)&&!hitH(B.y,x,B.x,ex);if(okN&&!busyH(A.y,A.x,x)&&!busyH(B.y,x,B.x)){best=x;break}if(best===null&&okN)best=x}
+      if(best!==null)pts=[A,{x:best,y:A.y},{x:best,y:B.y},B]}
+    if(!pts){const bot=Math.max(it.na.y+nodeH(g,it.na),it.nb.y+nodeH(g,it.nb))+20;let yc=bot;for(let k=0;k<60&&(busyH(yc,sA,sB)||hitH(yc,sA,sB,[]));k++)yc+=LS;
+      let x1=sA;for(let k=0;k<40&&(busyV(x1,A.y,yc)||hitV(x1,A.y,yc,[]));k++)x1+=dA*LS;let x2=sB;for(let k=0;k<40&&(busyV(x2,B.y,yc)||hitV(x2,B.y,yc,[]));k++)x2+=dB*LS;
+      pts=[A,{x:x1,y:A.y},{x:x1,y:yc},{x:x2,y:yc},{x:x2,y:B.y},B]}
+    for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i];if(Math.abs(p.x-q.x)<.5&&Math.abs(p.y-q.y)>.5)V.push({x:p.x,lo:Math.min(p.y,q.y),hi:Math.max(p.y,q.y)});else if(Math.abs(p.y-q.y)<.5&&Math.abs(p.x-q.x)>.5)H.push({y:p.y,lo:Math.min(p.x,q.x),hi:Math.max(p.x,q.x)})}
+    out[it.id]=pts}
+  return out}
+function polyD(p,r=8){let d=`M${p[0].x} ${p[0].y}`;for(let i=1;i<p.length-1;i++){const a=p[i-1],b=p[i],c=p[i+1],l1=Math.hypot(b.x-a.x,b.y-a.y),l2=Math.hypot(c.x-b.x,c.y-b.y),rr=Math.min(r,l1/2,l2/2);
+  if(rr<1){d+=`L${b.x} ${b.y}`;continue}d+=`L${b.x+(a.x-b.x)/l1*rr} ${b.y+(a.y-b.y)/l1*rr}Q${b.x} ${b.y} ${b.x+(c.x-b.x)/l2*rr} ${b.y+(c.y-b.y)/l2*rr}`}const z=p[p.length-1];return d+`L${z.x} ${z.y}`}
+let temp=null;
+function renderCanvas(){if(cur==='ov')return;const v=view();
+  $('#svg').innerHTML=`<defs><pattern id="gd" width="${opt().grid?GRID:40}" height="${opt().grid?GRID:40}" patternUnits="userSpaceOnUse" patternTransform="translate(${v.x} ${v.y}) scale(${v.k})"><circle cx="0" cy="0" r="${opt().grid?1.5:1.2}" fill="${opt().grid?'#ffffff30':'#ffffff18'}"/></pattern></defs><rect width="100%" height="100%" fill="url(#gd)"/><g transform="translate(${v.x} ${v.y}) scale(${v.k})">${svgBody(cur)}${temp?`<path d="${temp.d}" stroke="#fff" stroke-width="2.5" fill="none" stroke-dasharray="6 5" pointer-events="none"/>`:''}</g>`}
+
+/* ---------- Interaktion Canvas ---------- */
+const svg=$('#svg');let drag=null,space=false;
+const toW=e=>{const r=svg.getBoundingClientRect(),v=view();return{x:(e.clientX-r.left-v.x)/v.k,y:(e.clientY-r.top-v.y)/v.k}};
+svg.addEventListener('pointerdown',e=>{if(e.button>0&&e.button!==1)return;const t=e.target,g=G(),w=toW(e);
+  const GL=t.closest('[data-gl]');if(GL&&!space){setCur('netz');sel={k:'link',id:GL.dataset.gl};tab='sel';render(true);toast('Verbindungen zwischen Verteilern bearbeitest du im Netzwerk-Plan');return}
+  const P=t.closest('[data-p]'),N=t.closest('[data-n]'),L=t.closest('[data-l]'),ZR=t.closest('[data-zr]'),Z=t.closest('[data-z]');
+  if(space||e.button===1){drag={m:'pan',sx:e.clientX,sy:e.clientY,v:{...view()}}}
+  else if(P){const[n,s,p]=P.dataset.p.split('|');drag={m:'link',e:{n,s,p}}}
+  else if(N){const n=nodeById(g,N.dataset.n);sel={k:'node',id:n.id};drag={m:'node',n,ox:w.x-n.x,oy:w.y-n.y,moved:false};renderCanvas();renderTable();tab='sel';renderPanel()}
+  else if(L){sel={k:'link',id:L.dataset.l};tab='sel';render(true);return}
+  else if(ZR){const z=S.zones.find(z=>z.id===ZR.dataset.zr);drag={m:'zr',r:zr(g,z),moved:false}}
+  else if(Z){const z=S.zones.find(z=>z.id===Z.dataset.z);const r=zr(g,z);drag={m:'z',r,ox:w.x-r.x,oy:w.y-r.y,ns:g.nodes.filter(n=>zoneOf(g,n)===z).map(n=>[n,n.x-r.x,n.y-r.y]),moved:false}}
+  else{if(sel){sel=null;renderCanvas();renderTable();renderPanel()}drag={m:'pan',sx:e.clientX,sy:e.clientY,v:{...view()}}}
+  if(drag){svg.setPointerCapture(e.pointerId);if(drag.m==='pan')svg.classList.add('pan')}});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const w=toW(e),g=G();
+  if(drag.m==='pan'){S.views[cur]={...drag.v,x:drag.v.x+e.clientX-drag.sx,y:drag.v.y+e.clientY-drag.sy};renderCanvas();return}
+  if(drag.m==='link'){const n=nodeById(g,drag.e.n),A=portXY(g,n,drag.e.s,drag.e.p),c=Math.max(50,Math.abs(w.x-A.x)/2),dx=drag.e.s==='outs'?c:-c;temp={d:`M${A.x} ${A.y}C${A.x+dx} ${A.y} ${w.x-dx} ${w.y} ${w.x} ${w.y}`};renderCanvas();return}
+  if(!drag.moved){pushH();drag.moved=true}
+  if(drag.m==='node'){drag.n.x=snapv(w.x-drag.ox);drag.n.y=snapv(w.y-drag.oy)}
+  else if(drag.m==='z'){drag.r.x=snapv(w.x-drag.ox);drag.r.y=snapv(w.y-drag.oy);drag.ns.forEach(([n,dx,dy])=>{n.x=drag.r.x+dx;n.y=drag.r.y+dy})}
+  else if(drag.m==='zr'){drag.r.w=Math.max(300,snapv(w.x-drag.r.x));drag.r.h=Math.max(200,snapv(w.y-drag.r.y))}
+  renderCanvas()});
+svg.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;svg.classList.remove('pan');
+  if(d.m==='link'){temp=null;const el=document.elementFromPoint(e.clientX,e.clientY);const P=el&&el.closest&&el.closest('[data-p]');
+    if(P){const[n,s,p]=P.dataset.p.split('|');if(p!==d.e.p){connect(G(),d.e,{n,s,p});return}}
+    else toast('Kabel auf einen Port eines anderen Geräts ziehen');renderCanvas();return}
+  if(d.moved){save();render(true)}else if(d.m==='pan')save()});
+svg.addEventListener('pointercancel',()=>{drag=null;temp=null;renderCanvas()});
+svg.addEventListener('dblclick',e=>{const N=e.target.closest('[data-n]');if(!N)return;const n=nodeById(G(),N.dataset.n);mut(()=>{n.compact=!n.compact},true)});
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),v=view(),k=Math.min(2.5,Math.max(.12,v.k*Math.exp(-e.deltaY*.0015))),mx=e.clientX-r.left,my=e.clientY-r.top;
+  S.views[cur]={k,x:mx-(mx-v.x)*k/v.k,y:my-(my-v.y)*k/v.k};renderCanvas();save()},{passive:false});
+const zoomBy=f=>{const r=svg.getBoundingClientRect(),v=view(),k=Math.min(2.5,Math.max(.12,v.k*f));S.views[cur]={k,x:r.width/2-(r.width/2-v.x)*k/v.k,y:r.height/2-(r.height/2-v.y)*k/v.k};renderCanvas();save()};
+$('#tIn').onclick=()=>zoomBy(1.25);$('#tOut').onclick=()=>zoomBy(.8);$('#tFit').onclick=()=>fit();
+$('#tZone').onchange=e=>{if(e.target.value)focusZone(e.target.value);e.target.value=''};
+function tbLabels(){$('#tGrid').textContent='Raster: '+(opt().grid?'an':'aus');$('#tGrid').setAttribute('aria-pressed',opt().grid);$('#tRoute').textContent='Linien: '+(opt().route==='ortho'?'eckig':'geschwungen')}
+$('#tGrid').onclick=()=>{mut(()=>{opt().grid=!opt().grid;if(opt().grid)GWK.forEach(k=>S.gw[k].nodes.forEach(n=>{n.x=snapv(n.x);n.y=snapv(n.y)}))},true);toast(opt().grid?'Raster an – Geräte wurden ausgerichtet':'Raster aus')};
+$('#tRoute').onclick=()=>{mut(()=>{opt().route=opt().route==='ortho'?'curve':'ortho'},true)};
+$('#tAddZ').onclick=()=>{tab='zones';renderPanel();setTimeout(()=>{const i=$('#nzName');i&&i.focus()},30)};
+const stage=$('#stage');stage.addEventListener('dragover',e=>e.preventDefault());
+stage.addEventListener('drop',e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(!id)return;const w=toW(e);addNode(id,{x:w.x-W/2,y:w.y-20})});
+document.addEventListener('keydown',e=>{const tg=e.target.tagName;const typing=tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT';
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();e.shiftKey?redo():undo();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'&&!typing){e.preventDefault();redo();return}
+  if(typing)return;
+  if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();delSel()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();dupSel()}
+  if(e.code==='Space'&&cur!=='ov'){space=true;svg.style.cursor='grab';e.preventDefault()}
+  if(e.key==='Escape'){sel=null;render(true)}});
+document.addEventListener('keyup',e=>{if(e.code==='Space'){space=false;svg.style.cursor=''}});
+
+/* ---------- Kabelliste ---------- */
+const zname=(g,n)=>{const z=zoneOf(g,n);return z?z.name:'–'};
+function cableRows(gk){const g=S.gw[gk];return g.links.map((l,i)=>{const na=nodeById(g,l.a.n),nb=nodeById(g,l.b.n),pa=portOf(g,l.a),pb=portOf(g,l.b);if(!na||!nb||!pa||!pb)return null;const inf=linkInfo(g,l);
+  return{l,i:i+1,from:na.name,fp:pa.n,fz:zname(g,na),to:nb.name,tp:pb.n,tz:zname(g,nb),sig:inf.sig,st:inf.st,tb:inf.tb,disp:inf.disp,dc:inf.dc,net:inf.isNet,na,nb}}).filter(Boolean)}
+function ipCell(gk,n,ed){if(!ed)return esc(n.ip||'');const bad=n.ip&&(!ipOk(n.ip)||ipDupes().has(String(n.ip).split('/')[0].trim()));return `<input class="w ipi${bad?' ipbad':''}" data-k="nip:${gk}:${n.id}" value="${esc(n.ip||'')}" placeholder="–" inputmode="decimal" autocomplete="off" aria-label="IP-Adresse ${esc(n.name)}">`}
+function protoSel(l,r){const pr=Array.isArray(l.proto)?l.proto:[];const multi=pr.length>1;return `<span class="dot" style="background:${r.dc}"></span><select class="psel" data-k="lpr:${l.id}" aria-label="Netzwerkprotokoll"><option value="">auto: ${esc(sn(r.sig))}</option>${multi?`<option value="__m" selected>${esc(pr.join(' + '))}</option>`:''}${PROTO.map(p=>`<option value="${esc(p)}" ${!multi&&pr[0]===p?'selected':''}>${esc(p)}</option>`).join('')}</select>`}
+function cableTable(gk,editable){const rows=cableRows(gk);if(!rows.length)return '<p class="note">Noch keine Kabel. Ausgang eines Geräts auf den Eingang eines anderen ziehen.</p>';
+  return `<div class="scroll"><table class="cl"><thead><tr><th>#</th><th>Von</th><th>IP</th><th>Port</th><th>Zone</th><th>Nach</th><th>IP</th><th>Port</th><th>Zone</th><th>Signal / Protokoll</th><th class="xo">Länge m</th><th class="xo">Bezeichnung</th><th>Status</th></tr></thead><tbody>${rows.map(r=>`<tr data-sl="${r.l.id}" data-gw="${gk}" aria-selected="${!!(sel&&sel.k==='link'&&sel.id===r.l.id&&cur===gk)}" style="cursor:pointer">
+<td>${r.i}</td><td><b>${esc(r.from)}</b></td><td>${ipCell(gk,r.na,editable)}</td><td>${esc(r.fp)}</td><td>${esc(r.fz)}</td><td><b>${esc(r.to)}</b></td><td>${ipCell(gk,r.nb,editable)}</td><td>${esc(r.tp)}</td><td>${esc(r.tz)}</td><td>${editable&&r.net?protoSel(r.l,r):`<span class="sig" style="background:${r.dc}">${esc(r.disp)}</span>`}</td>
+<td class="xo">${editable?`<input inputmode="decimal" data-k="lk:${r.l.id}:len" value="${esc(r.l.len)}" aria-label="Länge">`:esc(r.l.len)}</td><td class="xo">${editable?`<input class="w" data-k="lk:${r.l.id}:lab" value="${esc(r.l.lab)}" aria-label="Bezeichnung">`:esc(r.l.lab)}</td>
+<td>${r.st==='ok'?'✓':r.st==='adapter'?'<span class="st-ad">Adapter</span>':'<span class="st-bad">passt nicht</span>'}</td></tr>`).join('')}</tbody></table></div>`}
+function ipDupes(){const c={},seen=new Set(),d=new Set();GWK.forEach(k=>S.gw[k].nodes.forEach(n=>{if(!n.ip)return;const key=n.ref||n.id;if(seen.has(key))return;seen.add(key);const ip=String(n.ip).split('/')[0].trim();c[ip]=(c[ip]||0)+1;if(c[ip]>1)d.add(ip)}));return d}
+function ipRows(){const seen=new Set(),r=[];GWK.forEach(k=>{const g=S.gw[k];g.nodes.forEach(n=>{if(!n.ip)return;const key=n.ref||n.id;if(seen.has(key))return;seen.add(key);r.push({n,k:n.ref?'alle':GW[k].n,z:zname(g,n)})})});
+  const ipn=s=>String(s).split('/')[0].split('.').map(x=>x.padStart(3,'0')).join('.');return r.sort((a,b)=>ipn(a.n.ip).localeCompare(ipn(b.n.ip)))}
+function ipTable(){const r=ipRows(),dup=ipDupes();if(!r.length)return '<p class="note">Noch keine IP-Adressen vergeben. Gerät anklicken → „IP-Adresse“.</p>';
+  return `<div class="scroll"><table class="cl"><thead><tr><th>IP-Adresse</th><th>Gerät</th><th>Hersteller · Modell</th><th>Gewerk</th><th>Zone</th><th>Hinweis</th></tr></thead><tbody>${r.map(x=>{const ip=String(x.n.ip).split('/')[0].trim();return `<tr><td><b>${esc(x.n.ip)}</b></td><td>${esc(x.n.name)}</td><td>${esc(x.n.mfr+' · '+x.n.model)}</td><td>${esc(x.k)}</td><td>${esc(x.z)}</td><td>${!ipOk(x.n.ip)?'<span class="st-ad">Format prüfen</span>':dup.has(ip)?'<span class="st-bad">doppelt</span>':'✓'}</td></tr>`}).join('')}</tbody></table></div>`}
+function patchTable(){const N=S.gw.netz,rows=[];N.nodes.filter(n=>n.ref||n.cat==='switch').forEach(n=>[...n.ins.map(p=>['ins',p]),...n.outs.map(p=>['outs',p])].forEach(([sd,p])=>{const l=linkAt(N,n.id,sd,p.id);
+  if(l){const o=l.a.n===n.id&&l.a.p===p.id?l.b:l.a,on=nodeById(N,o.n),op=portOf(N,o);rows.push([n,p,on,op,'Netzwerk'])}else extUse('netz',n,p.id).forEach(q=>rows.push([n,p,q.on,q.op,GW[q.k].n]))}));
+  if(!rows.length)return '<p class="note">Noch keine Belegung. Verteiler im Netzwerk-Plan anlegen und unter „Auswahl“ als gemeinsamen Verteiler freigeben, dann in den Gewerken die Geräte anschließen.</p>';
+  return `<div class="scroll"><table class="cl"><thead><tr><th>Verteiler</th><th>Port</th><th>Gerät</th><th>Port</th><th>Gewerk</th><th>IP</th></tr></thead><tbody>${rows.map(([n,p,on,op,k])=>`<tr><td><b>${esc(n.name)}</b></td><td>${esc(p.n)}</td><td>${esc(on?on.name:'?')}</td><td>${esc(op?op.n:'')}</td><td>${esc(k)}</td><td>${esc(on&&on.ip||'')}</td></tr>`).join('')}</tbody></table></div>`}
+function renderTable(){if(cur==='ov')return;const g=G(),n=g.links.length,bad=cableRows(cur).filter(r=>r.st==='bad').length,tot=g.links.reduce((a,l)=>a+(parseFloat(String(l.len).replace(',','.'))||0),0);
+  $('#cables').innerHTML=`<h2>Kabelliste ${esc(GW[cur].n)} <small class="note" style="font-weight:600">· ${n} Kabel · ${g.nodes.length} Geräte${tot?` <span class="xo">· ${tot.toLocaleString('de-DE')} m gesamt</span>`:''}${bad?` · <span class="st-bad">${bad} Signalkonflikt${bad>1?'e':''}</span>`:''}</small></h2>${cableTable(cur,true)}${cur==='netz'?`<h2 style="margin-top:22px">Belegung der Netzwerkverteiler</h2><p class="note">Alle Geräte aus Bild, Ton und Licht, die an Verteilern hängen – auch die, die im Plan nur als Text am Port stehen.</p>${patchTable()}<h2 style="margin-top:22px">IP-Adressen</h2>${ipTable()}`:''}`}
+document.addEventListener('click',e=>{const tr_=e.target.closest('tr[data-sl]');if(tr_&&!e.target.closest('input,select')){const gk=tr_.dataset.gw;if(cur!==gk)setCur(gk);sel={k:'link',id:tr_.dataset.sl};tab='sel';render(true)}});
+
+/* ---------- Panel ---------- */
+const TABS={lib:'Bibliothek',sel:'Auswahl',db:'Geräte-DB',zones:'Zonen'},TABO={proj:'Projekt',zones:'Zonen',db:'Geräte-DB'};
+function renderTabs(){const T=cur==='ov'?TABO:TABS;if(!T[tab])tab=Object.keys(T)[0];
+  $('#tabs').innerHTML=Object.entries(T).map(([k,v])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${v}</button>`).join('')}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderTabs();renderPanel()}};
+function renderPanel(){renderTabs();const p=$('#pane');
+  if(tab==='lib')p.innerHTML=paneLib();else if(tab==='sel')p.innerHTML=paneSel();else if(tab==='db')p.innerHTML=paneDb();else if(tab==='zones')p.innerHTML=paneZones();else p.innerHTML=paneProj()}
+function paneLib(){const q=libQ.toLowerCase().trim();
+  const list=allTpl().filter(t=>(libAll||t.gw===cur||(t.also||[]).includes(cur))&&(!q||(t.mfr+' '+t.model+' '+(CATN[t.cat]||'')+' '+t.tag).toLowerCase().includes(q)));
+  const by={};list.forEach(t=>{(by[t.mfr]=by[t.mfr]||[]).push(t)});
+  const keys=Object.keys(by).sort((a,b)=>a==='Generisch'?-1:b==='Generisch'?1:a.localeCompare(b,'de'));
+  return `<label class="f">Suchen<input id="libQ" type="search" value="${esc(libQ)}" placeholder="z. B. Ascender, CDJ, GigaCore"></label>
+<div class="row" style="margin-bottom:8px"><label class="note" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="libAll" ${libAll?'checked':''}> Geräte aller Gewerke zeigen</label></div>
+<label class="f">Neue Geräte platzieren in<select id="addZone"><option value="">Mitte der Ansicht</option>${S.zones.map(z=>`<option value="${z.id}" ${addZone===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></label>
+${keys.length?keys.map(k=>`<details class="grp" ${q||k==='Generisch'||keys.length<4?'open':''}><summary>${esc(k)}<small>${by[k].length}</small></summary>${by[k].map(t=>`<button class="li" draggable="true" data-act="add" data-t="${esc(t.id)}"><span>${esc(t.model)}${t.rows?'<em>eigen</em>':''}</span><small>${esc(t.tag||CATN[t.cat]||'')}${libAll&&t.gw!==cur?' · '+GW[t.gw].n:''}</small></button>`).join('')}</details>`).join(''):'<p class="note">Nichts gefunden. Unter „Geräte-DB“ kannst du das Gerät selbst anlegen.</p>'}
+<p class="note">Portangaben der Vorlagen sind nicht einzeln geprüft – bitte mit Herstellerdaten abgleichen und bei Bedarf als eigenes Gerät korrigiert speichern.</p>`}
+function portRows(g,n,s){return n[s].map(p=>{const l=linkAt(g,n.id,s,p.id);let cn='frei';if(l){const o=l.a.p===p.id?l.b:l.a,on=nodeById(g,o.n),op=portOf(g,o);cn=(l.a.p===p.id?'→ ':'← ')+(on?on.name:'?')+' · '+(op?op.n:'?')}
+  else{const ex=extUse(cur,n,p.id);if(ex.length)cn='↔ '+ex[0].on.name+' · '+(ex[0].op?ex[0].op.n:'')+' ('+GW[ex[0].k].n+')'}
+  const ty=p.s||(p.t.length===1?p.t[0]:'');
+  return `<div class="pt"><span><span class="dot" style="background:${ty?scol(ty):'#8e8cba'}"></span><span class="xo"><input data-k="pn:${s}:${p.id}" value="${esc(p.n)}" aria-label="Portname" style="display:inline-block;width:calc(100% - 16px)"></span><span class="eo">${esc(p.n)}${p.io?' ↔':''}</span></span>
+<span>${p.t.length>1?`<select data-k="ps:${s}:${p.id}" aria-label="Signal wählen"><option value="">Signal wählen…</option>${p.t.map(t=>`<option value="${esc(t)}" ${p.s===t?'selected':''}>${esc(sn(t))}</option>`).join('')}</select>`:`<span class="sig" style="background:${scol(ty)}">${esc(sn(ty))}</span>`}
+<input class="xo" data-k="pt:${s}:${p.id}" value="${esc(p.t.join('/'))}" title="Mögliche Signale, mit / getrennt" aria-label="Signaltypen" style="margin-top:4px"></span>
+<button class="btn dg xo" data-act="delport" data-s="${s}" data-p="${p.id}" title="Port entfernen" style="min-height:32px;padding:4px 8px">×</button><span class="cn">${esc(cn)}</span></div>`}).join('')}
+function paneSel(){if(!sel)return '<p class="note">Klicke ein Gerät oder Kabel auf der Arbeitsfläche an, um es hier zu bearbeiten.</p>';const g=G();
+  if(sel.k==='node'){const n=nodeById(g,sel.id);if(!n)return '';const z=zoneOf(g,n);
+    return `<h3>${esc(n.mfr)} · ${esc(n.model)}</h3>${n.custom?'':'<p class="warn">Portangaben ungeprüft.</p>'}
+<label class="f">Bezeichnung<input data-k="n:name" value="${esc(n.name)}"></label>
+<label class="f">IP-Adresse<input data-k="n:ip" value="${esc(n.ip||'')}" placeholder="z. B. 10.0.1.20 oder 10.0.1.20/24" inputmode="decimal" autocomplete="off"></label>
+${n.ip&&!ipOk(n.ip)?'<p class="warn">Das sieht nicht wie eine IPv4-Adresse aus.</p>':''}${n.ip&&ipDupes().has(String(n.ip).split('/')[0].trim())?'<p class="warn bad">Diese IP-Adresse ist im Projekt mehrfach vergeben.</p>':''}
+${n.cat==='switch'||n.ref||[...n.ins,...n.outs].filter(p=>p.io).length>=3?`<h3>Netzwerkverteiler</h3>${n.ref?`<p class="note">Gemeinsamer Verteiler: steht in allen Gewerken und ist überall derselbe. Geräte aus anderen Gewerken stehen als Text neben dem Port, nur Verbindungen zwischen Verteilern werden als Linie gezeichnet (geführt im Netzwerk-Plan).</p><button class="btn" data-act="unshare">Gemeinsam aufheben</button>`:`<p class="note">Macht diesen Verteiler in Bild, Ton, Licht und Netzwerk zum selben Gerät.</p><button class="btn pr" data-act="share">In allen Gewerken gemeinsam nutzen</button>`}`:''}
+<label class="f">Zone<select data-k="n:zone"><option value="">ohne Zone</option>${S.zones.map(q=>`<option value="${q.id}" ${z&&z.id===q.id?'selected':''}>${esc(q.name)}</option>`).join('')}</select></label>
+<label class="f">Notiz<textarea data-k="n:note" rows="2">${esc(n.note)}</textarea></label>
+<h3>Eingänge (${n.ins.length})</h3>${portRows(g,n,'ins')||'<p class="note">keine</p>'}
+<h3>Ausgänge & Netzwerk (${n.outs.length})</h3>${portRows(g,n,'outs')||'<p class="note">keine</p>'}
+<div class="xo" style="margin-top:10px"><h3>Port hinzufügen</h3><div class="row"><select id="apD" class="in" style="width:auto"><option value="ins">Eingang</option><option value="outs">Ausgang</option><option value="io">Netzwerk ↔</option></select><input id="apN" class="in" placeholder="Name" style="flex:1"><input id="apT" class="in" placeholder="HDMI/SDI" style="flex:1"><button class="btn" data-act="addport">+</button></div></div>
+<div class="row" style="margin-top:14px"><button class="btn" data-act="compact">${n.compact?'Alle Ports zeigen':'Kompakt'}</button><button class="btn" data-act="dup">Duplizieren</button><button class="btn" data-act="todb">In Geräte-DB</button><button class="btn dg" data-act="del">Löschen</button></div>`}
+  const l=g.links.find(l=>l.id===sel.id);if(!l)return '';const na=nodeById(g,l.a.n),nb=nodeById(g,l.b.n),pa=portOf(g,l.a),pb=portOf(g,l.b),inf=linkInfo(g,l);
+  const opts=[...new Set([...pa.t,...pb.t])];
+  return `<h3>Kabel</h3><p style="margin:0 0 8px"><b>${esc(na.name)}</b> · ${esc(pa.n)}<br>→ <b>${esc(nb.name)}</b> · ${esc(pb.n)}</p>
+<p><span class="sig" style="background:${inf.dc}">${esc(inf.disp)}</span></p>
+<div class="row"><label class="f" style="flex:1">IP ${esc(na.name)}<input data-k="nip:${cur}:${na.id}" value="${esc(na.ip||'')}" placeholder="–" inputmode="decimal"></label><label class="f" style="flex:1">IP ${esc(nb.name)}<input data-k="nip:${cur}:${nb.id}" value="${esc(nb.ip||'')}" placeholder="–" inputmode="decimal"></label></div>
+${inf.isNet?`<h3>Netzwerkprotokoll</h3><p class="note">Was über dieses Kabel läuft. Mehrfachauswahl möglich (z. B. Uplink mit Dante + Art-Net). Ohne Auswahl gilt: ${esc(sn(inf.sig))}.</p><div class="chips">${PROTO.map(p=>{const on=(l.proto||[]).includes(p);return `<button data-act="proto" data-v="${esc(p)}" aria-pressed="${on}" style="background:${on?scol(p):'transparent'};border:1.5px solid ${scol(p)};color:${on?'#121130':'inherit'}">${esc(p)}</button>`}).join('')}</div>`:''}
+${inf.st==='bad'?`<p class="warn bad">${esc(sn(inf.ta))} am Ausgang passt nicht auf ${esc(sn(inf.tb))} am Eingang. Setze einen Signalwandler dazwischen oder wähle passende Signale.</p>`:inf.st==='adapter'?`<p class="warn">${esc(sn(inf.ta))} → ${esc(sn(inf.tb))}: passiver Adapter nötig.</p>`:''}
+${opts.length>1?`<label class="f">Signal festlegen<select data-k="lsig"><option value="">automatisch</option>${opts.map(t=>`<option value="${esc(t)}">${esc(sn(t))}</option>`).join('')}</select></label>`:''}
+<div class="xo"><label class="f">Länge (m)<input data-k="lk:${l.id}:len" inputmode="decimal" value="${esc(l.len)}"></label><label class="f">Kabelbezeichnung<input data-k="lk:${l.id}:lab" value="${esc(l.lab)}" placeholder="z. B. V-01"></label></div>
+<button class="btn dg" data-act="del">Kabel löschen</button>`}
+let F=null;const fNew=()=>({id:null,gw:cur==='ov'?'bild':cur,mfr:'',model:'',cat:'generic',rows:[{d:'in',n:'',c:1,t:''},{d:'out',n:'',c:1,t:''}]});let lastT=0;
+function paneDb(){if(!F)F=fNew();const mine=CUSTOM.filter(t=>cur==='ov'||t.gw===cur);
+  return `<p class="note">${DB?'<b>Team-Datenbank aktiv</b> – eigene Geräte sind für alle mit Zugriff auf dieses Tool sichtbar.':'Eigene Geräte werden in diesem Browser gespeichert (Team-Datenbank gerade nicht erreichbar).'}</p>
+<h3>${F.id?'Gerät bearbeiten':'Neues Gerät anlegen'}</h3>
+<div class="row"><label class="f" style="flex:1">Gewerk<select data-k="f:gw">${GWK.map(k=>`<option value="${k}" ${F.gw===k?'selected':''}>${GW[k].n}</option>`).join('')}</select></label><label class="f" style="flex:1">Symbol<select data-k="f:cat">${Object.entries(CATN).map(([k,v])=>`<option value="${k}" ${F.cat===k?'selected':''}>${v}</option>`).join('')}</select></label></div>
+<label class="f">Hersteller<input data-k="f:mfr" value="${esc(F.mfr)}" list="mfrs" placeholder="z. B. Lightware"></label><datalist id="mfrs">${[...new Set(allTpl().map(t=>t.mfr))].map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
+<label class="f">Modell<input data-k="f:model" value="${esc(F.model)}" placeholder="z. B. UMX-HDMI-140"></label>
+<h3>Anschlüsse</h3><div class="dr note" style="margin:0"><span>Richtung</span><span>Name</span><span>Anz.</span><span>Signal(e)</span><span></span></div>
+${F.rows.map((r,i)=>`<div class="dr"><select data-k="fr:${i}:d"><option value="in" ${r.d==='in'?'selected':''}>Eingang</option><option value="out" ${r.d==='out'?'selected':''}>Ausgang</option><option value="io" ${r.d==='io'?'selected':''}>Netzwerk ↔</option></select><input data-k="fr:${i}:n" value="${esc(r.n)}" placeholder="optional"><input data-k="fr:${i}:c" type="number" min="1" max="128" value="${r.c}"><input data-k="fr:${i}:t" data-ti="${i}" value="${esc(r.t)}" placeholder="HDMI/SDI"><button data-act="frdel" data-i="${i}" aria-label="Zeile entfernen">×</button></div>`).join('')}
+<p class="note">Signal antippen, um es in die zuletzt gewählte Zeile zu übernehmen. Mehrere Signale mit / trennen – dann kann man im Plan wählen (z. B. Wandler: rein SDI, raus HDMI).</p>
+<div class="chips">${SIGG[F.gw].map(t=>`<button data-act="chip" data-v="${esc(t)}" style="background:${scol(t)}">${esc(sn(t))}</button>`).join('')}</div>
+<div class="row"><button class="btn" data-act="fradd">+ Anschluss</button><button class="btn pr" data-act="fsave">${F.id?'Änderung speichern':'Gerät speichern'}</button><button class="btn" data-act="fclear">Leeren</button></div>
+<h3 style="margin-top:18px">Eigene Geräte${cur==='ov'?'':' · '+GW[cur].n} (${mine.length})</h3>
+${mine.length?mine.map(t=>`<div class="pl"><span><b>${esc(t.model)}</b><br><small>${esc(t.mfr)} · ${GW[t.gw].n} · ${esc(CATN[t.cat]||'')}</small></span><span class="row">${cur!=='ov'?`<button class="btn" data-act="add" data-t="${esc(t.id)}">Einfügen</button>`:''}<button class="btn" data-act="fedit" data-t="${esc(t.id)}">Bearbeiten</button><button class="btn dg" data-act="fdel" data-t="${esc(t.id)}">Löschen</button></span></div>`).join(''):'<p class="note">Noch keine eigenen Geräte.</p>'}`}
+function paneZones(){return `<p class="note">Zonen gelten für alle Gewerke. Auf der Arbeitsfläche kannst du jede Zone an der Kopfzeile verschieben (Geräte wandern mit) und unten rechts in der Größe ändern.</p>
+${S.zones.map(z=>`<div class="zl"><input type="color" data-k="z:${z.id}:c" value="${esc(z.c)}" aria-label="Farbe"><input class="in" data-k="z:${z.id}:name" value="${esc(z.name)}" style="margin:0" aria-label="Zonenname">${cur!=='ov'?`<button class="btn" data-act="zgo" data-z="${z.id}">Zeigen</button>`:'<span></span>'}<button class="btn dg" data-act="zdel" data-z="${z.id}" aria-label="Zone löschen">×</button></div>`).join('')}
+<h3>Neue Zone</h3><div class="row"><input class="in" id="nzName" placeholder="z. B. Regie, Foyer, Bühne 2" style="flex:1;margin:0"><button class="btn pr" data-act="zadd">Anlegen</button></div>
+<div class="chips" style="margin-top:8px">${['Regie','Monitorplatz','Foyer','Saal','Bühne 2','Videoregie','Dimmer City','Technikraum'].filter(n=>!S.zones.some(z=>z.name===n)).map(n=>`<button data-act="zquick" data-v="${n}" style="background:#e8e6f6">${n}</button>`).join('')}</div>`}
+function paneProj(){return `<label class="f">Projektname<input data-k="p:name" value="${esc(S.name)}"></label><label class="f">Kunde / Veranstaltung<input data-k="p:client" value="${esc(S.client)}"></label><label class="f">Datum<input type="date" data-k="p:date" value="${esc(S.date)}"></label><label class="f">Notiz<textarea data-k="p:note" rows="4">${esc(S.note)}</textarea></label>
+<div class="row"><button class="btn pr" data-act="projects">Projekte öffnen / speichern</button><button class="btn" data-act="new">Neues Projekt</button></div>`}
+
+/* Eingaben */
+let pend=null;
+$('#pane').addEventListener('focusin',e=>{if(e.target.dataset.k)pend=snap()});
+document.addEventListener('focusin',e=>{if(e.target.closest('#cables')&&e.target.dataset.k)pend=snap()});
+function setK(k,v,el){const g=cur==='ov'?null:G();const node=()=>sel&&sel.k==='node'&&nodeById(g,sel.id);const pp=(s,id)=>node()[s].find(p=>p.id===id);
+  const parts=k.split(':');const t0=parts[0];
+  if(t0==='f'){F[parts[1]]=v;if(parts[1]==='gw')renderPanel();return false}
+  if(t0==='fr'){const r=F.rows[+parts[1]];r[parts[2]]=parts[2]==='c'?Math.max(1,+v||1):v;if(parts[2]==='t')lastT=+parts[1];return false}
+  if(pend){hist.push(pend);if(hist.length>80)hist.shift();fut=[];pend=null}
+  if(t0==='p'){S[parts[1]]=v;if(cur==='ov')renderOv()}
+  else if(t0==='n'){const n=node();if(parts[1]==='zone'){const z=S.zones.find(z=>z.id===v);if(z){const p=freeSpot(g,zr(g,z),nodeH(g,n));n.x=snapv(p.x);n.y=snapv(p.y)}else{n.y=snapv(Math.max(0,...S.zones.map(q=>{const r=zr(g,q);return r.y+r.h}))+60)}}else n[parts[1]]=v;syncFrom(n)}
+  else if(t0==='pn'){pp(parts[1],parts[2]).n=v;syncFrom(node())}
+  else if(t0==='ps'){pp(parts[1],parts[2]).s=v||null;syncFrom(node())}
+  else if(t0==='pt'){const p=pp(parts[1],parts[2]);const t=v.split('/').map(s=>s.trim()).filter(Boolean);if(t.length){p.t=t;if(p.s&&!t.includes(p.s))p.s=null;if(t.length===1)p.s=t[0]}syncFrom(node())}
+  else if(t0==='nip'){const gg=S.gw[parts[1]],n=gg&&nodeById(gg,parts[2]);if(n){n.ip=v.trim();syncFrom(n)}}
+  else if(t0==='lpr'){const l=g.links.find(l=>l.id===parts[1]);if(l&&v!=='__m')l.proto=v?[v]:[]}
+  else if(t0==='lk'){const l=g.links.find(l=>l.id===parts[1]);if(l)l[parts[2]]=v}
+  else if(t0==='lsig'){const l=g.links.find(l=>l.id===sel.id),pa=portOf(g,l.a),pb=portOf(g,l.b);if(v){if(pa.t.includes(v))pa.s=v;if(pb.t.includes(v))pb.s=v}else{if(pa.t.length>1)pa.s=null;if(pb.t.length>1)pb.s=null}}
+  else if(t0==='z'){const z=S.zones.find(z=>z.id===parts[1]);z[parts[2]]=v}
+  save();return true}
+const onField=(e,full)=>{const k=e.target.dataset.k;if(!k)return;if(k.startsWith('nip:'))document.querySelectorAll('input[data-k]').forEach(i=>{if(i!==e.target&&i.dataset.k===k)i.value=e.target.value});const ok=setK(k,e.target.value,e.target);if(ok===false)return;
+  if(cur==='ov'){if(k.startsWith('z:'))renderOv();renderNav();return}
+  renderCanvas();if(!e.target.closest('#cables'))renderTable();if(full)renderPanel();renderNav()};
+$('#pane').addEventListener('input',e=>{if(e.target.id==='libQ'){libQ=e.target.value;const pos=e.target.selectionStart;renderPanel();const i=$('#libQ');i.focus();i.setSelectionRange(pos,pos);return}
+  if(e.target.tagName!=='SELECT')onField(e,false)});
+$('#pane').addEventListener('change',e=>{if(e.target.id==='libAll'){libAll=e.target.checked;renderPanel();return}if(e.target.id==='addZone'){addZone=e.target.value;return}
+  if(e.target.tagName==='SELECT'||e.target.type==='color')onField(e,true)});
+$('#cables').addEventListener('input',e=>onField(e,false));
+let cDirty=false;$('#cables').addEventListener('change',()=>{cDirty=true});
+$('#cables').addEventListener('focusout',e=>{if(cDirty&&!(e.relatedTarget&&$('#cables').contains(e.relatedTarget))){cDirty=false;setTimeout(()=>{renderTable();if(sel&&!$('#pane').contains(document.activeElement))renderPanel()},0)}});
+$('#pane').addEventListener('dragstart',e=>{const b=e.target.closest('[data-t]');if(b)e.dataTransfer.setData('text/plain',b.dataset.t)});
+$('#pane').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,g=cur==='ov'?null:G();
+  if(a==='add'){if(cur==='ov')return;addNode(b.dataset.t);return}
+  if(a==='del'){if(!b.dataset.armed&&sel&&sel.k==='node'){b.dataset.armed=1;b.textContent='Wirklich löschen?';return}delSel();return}
+  if(a==='dup')return dupSel();
+  if(a==='proto'){const l=g.links.find(l=>l.id===sel.id);if(!l)return;mut(()=>{const pr=Array.isArray(l.proto)?l.proto.slice():[];const i=pr.indexOf(b.dataset.v);if(i>=0)pr.splice(i,1);else pr.push(b.dataset.v);l.proto=pr});return}
+  if(a==='compact'){const n=nodeById(g,sel.id);mut(()=>{n.compact=!n.compact});return}
+  if(a==='delport'){const n=nodeById(g,sel.id),pid=b.dataset.p;mut(()=>{n[b.dataset.s]=n[b.dataset.s].filter(p=>p.id!==pid);g.links=g.links.filter(l=>l.a.p!==pid&&l.b.p!==pid);inst(n.ref).forEach(([k,o])=>{S.gw[k].links=S.gw[k].links.filter(l=>!((l.a.n===o.id&&l.a.p===pid)||(l.b.n===o.id&&l.b.p===pid)))});syncFrom(n)});return}
+  if(a==='share'){const n=nodeById(g,sel.id);mut(()=>{n.ref='s'+uid();const z=zoneOf(g,n);GWK.forEach(k=>{if(k===cur)return;const gg=S.gw[k],c=JSON.parse(JSON.stringify(n));c.id=uid();c.compact=n.compact;const p=z?freeSpot(gg,zr(gg,z),nodeH(gg,c)):{x:n.x,y:n.y};c.x=snapv(p.x);c.y=snapv(p.y);gg.nodes.push(c)})});toast(n.name+' steht jetzt in allen Gewerken');return}
+  if(a==='unshare'){const n=nodeById(g,sel.id);mut(()=>{inst(n.ref).forEach(([k,o])=>{const gg=S.gw[k];if(o!==n&&!gg.links.some(l=>l.a.n===o.id||l.b.n===o.id))gg.nodes=gg.nodes.filter(x=>x!==o);delete o.ref})});toast('Verteiler ist wieder ein einzelnes Gerät');return}
+  if(a==='addport'){const n=nodeById(g,sel.id),d=$('#apD').value,nm=$('#apN').value.trim(),t=$('#apT').value.split('/').map(s=>s.trim()).filter(Boolean);if(!t.length)return toast('Signaltyp angeben, z. B. HDMI');
+    mut(()=>{const s=d==='ins'?'ins':'outs';n[s].push({id:uid(),n:nm||t[0],t,s:t.length>1?null:t[0],io:d==='io'});syncFrom(n)});return}
+  if(a==='todb'){const n=nodeById(g,sel.id);F={id:null,gw:cur,mfr:n.mfr,model:n.model+(n.custom?'':' (angepasst)'),cat:n.cat,rows:[...n.ins.map(p=>({d:p.io?'io':'in',n:p.n,c:1,t:p.t.join('/')})),...n.outs.map(p=>({d:p.io?'io':'out',n:p.n,c:1,t:p.t.join('/')}))]};tab='db';renderPanel();return}
+  if(a==='chip'){const r=F.rows[lastT]||F.rows[F.rows.length-1];if(!r)return;const t=r.t.split('/').filter(Boolean);if(!t.includes(b.dataset.v))t.push(b.dataset.v);r.t=t.join('/');renderPanel();return}
+  if(a==='fradd'){F.rows.push({d:'in',n:'',c:1,t:''});lastT=F.rows.length-1;renderPanel();return}
+  if(a==='frdel'){F.rows.splice(+b.dataset.i,1);renderPanel();return}
+  if(a==='fclear'){F=fNew();renderPanel();return}
+  if(a==='fsave'){if(!F.model.trim())return toast('Bitte ein Modell angeben');if(!F.rows.some(r=>r.t.trim()))return toast('Mindestens einen Anschluss mit Signal angeben');
+    const t={id:F.id||'c_'+uid(),gw:F.gw,mfr:F.mfr.trim()||'Eigene',model:F.model.trim(),cat:F.cat,rows:F.rows.filter(r=>r.t.trim()).map(r=>({d:r.d,n:r.n,c:+r.c||1,t:r.t})),also:[],tag:'',by:''};
+    await saveDev(t);F=fNew();renderPanel();toast('Gerät gespeichert: '+t.model);return}
+  if(a==='fedit'){const t=CUSTOM.find(x=>x.id===b.dataset.t);F=JSON.parse(JSON.stringify({id:t.id,gw:t.gw,mfr:t.mfr,model:t.model,cat:t.cat,rows:t.rows}));renderPanel();$('#pane').scrollTop=0;return}
+  if(a==='fdel'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Sicher?';return}await delDev(b.dataset.t);renderPanel();return}
+  if(a==='zgo'){focusZone(b.dataset.z);return}
+  if(a==='zadd'||a==='zquick'){const nm=a==='zquick'?b.dataset.v:$('#nzName').value.trim();if(!nm)return toast('Namen für die Zone eingeben');
+    const cols=['#3DF0A8','#FFD25E','#FF8F4D','#6AA8FF','#F79BC0','#C3F07C','#A98BFF'];
+    mut(()=>{const z={id:'z'+uid(),name:nm,c:cols[S.zones.length%cols.length]};S.zones.push(z);GWK.forEach(k=>{const gg=S.gw[k];const xs=Object.values(gg.zp).map(r=>r.x+r.w);gg.zp[z.id]={x:xs.length?Math.max(...xs)+60:0,y:0,w:980,h:660}})},false);
+    toast('Zone „'+nm+'“ angelegt');return}
+  if(a==='zdel'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Sicher?';return}mut(()=>{S.zones=S.zones.filter(z=>z.id!==b.dataset.z);GWK.forEach(k=>delete S.gw[k].zp[b.dataset.z])});return}
+  if(a==='projects')return openProj();
+  if(a==='new')return newProj()});
+
+/* ---------- Übersicht ---------- */
+function renderOv(){const tot=GWK.reduce((a,k)=>a+S.gw[k].nodes.length,0),totc=GWK.reduce((a,k)=>a+S.gw[k].links.length,0);
+  $('#hero').innerHTML=`<h2>${esc(S.name||'Projekt')}</h2><p>${esc([S.client,S.date&&new Date(S.date+'T12:00').toLocaleDateString('de-DE')].filter(Boolean).join(' · '))}${S.client||S.date?' · ':''}${tot} Geräte · ${totc} Kabel · ${S.zones.length} Zonen</p>
+<div class="kp">${GWK.map(k=>{const g=S.gw[k],bad=cableRows(k).filter(r=>r.st==='bad').length;return `<button data-go="${k}" style="--c:${GW[k].c}"><span>${GW[k].n}</span><b>${g.nodes.length}</b><small>Geräte · ${g.links.length} Kabel${bad?` · ⚠ ${bad}`:''}</small></button>`}).join('')}</div>${S.sample?'<p style="font-size:11px;color:#ffffff80;margin:10px 0 0">Beispielinhalt – über „Projekte → Neues Projekt“ leer beginnen.</p>':''}`;
+  const zs=[...S.zones,{id:'',name:'ohne Zone',c:'#8e8cba'}];
+  $('#mx').innerHTML=`<thead><tr><th>Zone</th>${GWK.map(k=>`<th style="--c:${GW[k].c}"><i></i>${GW[k].n}</th>`).join('')}</tr></thead><tbody>${zs.map(z=>`<tr><td class="zn"><i style="background:${esc(z.c)}"></i>${esc(z.name)}</td>${GWK.map(k=>{const g=S.gw[k],ns=g.nodes.filter(n=>(zoneOf(g,n)||{id:''}).id===z.id);
+    return `<td><button class="cell" data-go="${k}" data-z="${z.id}"><b>${ns.length}</b><small>${ns.length?esc(ns.slice(0,4).map(n=>n.name).join(', '))+(ns.length>4?' …':''):'noch leer'}</small></button></td>`}).join('')}</tr>`).join('')}</tbody>`;
+  $('#bars').innerHTML=GWK.map(k=>{const c={};cableRows(k).forEach(r=>c[r.disp]=(c[r.disp]||0)+1);const e=Object.entries(c).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...e.map(x=>x[1]));
+    return `<div><h3 style="margin:0 0 6px;font-size:14px;color:${GW[k].c}">${GW[k].n}</h3>${e.length?e.map(([s,v])=>`<div class="bar"><span>${esc(s)}</span><div style="width:${v/m*100}%;background:${scol(s.split(' + ')[0])}"></div><b>${v}</b></div>`).join(''):'<p class="note">keine Kabel</p>'}</div>`}).join('');
+  const op=ovPlan();$('#gp').innerHTML=`<svg viewBox="0 0 ${op.w} ${op.h}" role="img" aria-label="Gesamtplan aller Gewerke">${op.s}</svg>`;
+  $('#gl').innerHTML=GWK.map(k=>{const g=S.gw[k],ns=devList(k);return `<section style="--c:${GW[k].c};--t:${GW[k].t}"><h3><span>${GW[k].n}</span><span>${g.nodes.length} Geräte</span></h3>${ns.length?`<ol>${ns.map(r=>`<li><b>${esc(r.n.name)}</b>${r.n.ref?' ⇄':''}<small>${esc([r.n.mfr,r.n.model].filter(Boolean).join(' '))} · ${esc(r.z)}${r.n.ip?' · IP '+esc(r.n.ip):''}</small></li>`).join('')}</ol>`:'<p class="note" style="padding:0 12px">noch keine Geräte</p>'}</section>`}).join('');
+  $('#allc').innerHTML='<h2>IP-Adressen</h2>'+ipTable()+'<h2 style="margin-top:22px">Kabellisten aller Gewerke</h2>'+GWK.map(k=>`<h3 style="color:${GW[k].c};margin:14px 0 4px">${GW[k].n}</h3>${cableTable(k,false)}`).join('')}
+$('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;setCur(b.dataset.go);const z=b.dataset.z;requestAnimationFrame(()=>{if(z)focusZone(z);else fit()})});
+
+/* ---------- Navigation ---------- */
+function renderNav(){$('#nav').innerHTML=[['ov','Übersicht','#121130'],...GWK.map(k=>[k,GW[k].n,GW[k].c])].map(([k,n,c])=>`<button data-v="${k}" aria-current="${cur===k}" style="--c:${c}"><i></i>${n}${k!=='ov'?` <small style="opacity:.7;font-weight:600">${S.gw[k].nodes.length}</small>`:''}</button>`).join('')}
+$('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setCur(b.dataset.v)};
+function setCur(k){cur=k;sel=null;try{localStorage.setItem('wire.cur',k)}catch(e){}tab=k==='ov'?'proj':'lib';addZone='';const nv=k!=='ov'&&!S.views[k];render();if(nv)requestAnimationFrame(()=>fit())}
+function render(keepPanel){renderNav();const ov=cur==='ov';$('#work').style.display=ov?'none':'flex';$('#ov').style.display=ov?'flex':'none';
+  if(ov)renderOv();else{$('#gwt').textContent=GW[cur].n;$('#gwt').style.color=GW[cur].c;$('#tZone').innerHTML='<option value="">Zu Zone springen…</option>'+S.zones.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('');tbLabels();renderCanvas();renderTable()}
+  if(!keepPanel||!$('#pane').contains(document.activeElement))renderPanel();else renderTabs()}
+
+/* ---------- Modus ---------- */
+function setMode(m){document.body.classList.toggle('x',m==='expert');
+  const css=document.getElementById('eoCss');css.textContent=m==='expert'?'.eo{display:none}':'';if(cur!=='ov')renderCanvas()}
+const eo=document.createElement('style');eo.id='eoCss';document.head.appendChild(eo);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='easy'||h==='expert')setMode(h)});
+
+/* ---------- Toast ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* ---------- Datenbank & Downloads ---------- */
+let DB=null,DL=null,devUnsub=null;
+async function saveDev(t){if(DB){try{await DB.doc('devices/'+t.id).set(JSON.parse(JSON.stringify(t)));upsertLocal(t);return}catch(e){toast('Team-Datenbank: Speichern nicht möglich – lokal gespeichert')}}upsertLocal(t);persistDev()}
+function upsertLocal(t){const i=CUSTOM.findIndex(x=>x.id===t.id);if(i>=0)CUSTOM[i]=t;else CUSTOM.push(t)}
+function persistDev(){try{localStorage.setItem(LSD,JSON.stringify(CUSTOM.filter(t=>!t.team)))}catch(e){}}
+async function delDev(id){const t=CUSTOM.find(x=>x.id===id);if(DB&&t&&t.team){try{await DB.doc('devices/'+id).delete()}catch(e){return toast('Löschen nicht möglich')}}CUSTOM=CUSTOM.filter(x=>x.id!==id);persistDev();toast('Gerät gelöscht')}
+async function initCaps(){if(!window.claude||!window.claude.use)return;
+  try{DL=await window.claude.use('downloads')}catch(e){}
+  try{DB=await window.claude.use('db')}catch(e){DB=null}
+  if(DB){try{devUnsub=DB.collection('devices').onSnapshot(sn=>{if(sn.metadata&&sn.metadata.fromCache&&!sn.docs.length)return;const team=sn.docs.map(d=>({...d.data(),id:d.id,team:true}));const local=CUSTOM.filter(t=>!t.team&&!team.some(x=>x.id===t.id));CUSTOM=[...team,...local];if(tab==='lib'||tab==='db')renderPanel()},()=>{})}catch(e){}
+    const loc=CUSTOM.filter(t=>!t.team);let up=true;for(const t of loc){try{await DB.doc('devices/'+t.id).set(JSON.parse(JSON.stringify(t)))}catch(e){up=false;break}}if(up&&loc.length)try{localStorage.setItem(LSD,'[]')}catch(e){}
+    if(tab==='db')renderPanel()}}
+async function saveFile(name,data){if(!DL)return toast('Download ist in dieser Ansicht nicht verfügbar');try{await DL.save({filename:name,data})}catch(e){if(e&&e.code!=='declined')toast('Download nicht möglich ('+(e.code||'Fehler')+')')}}
+const fname=s=>(s||'Projekt').replace(/[^\wäöüÄÖÜß\- ]+/g,'').trim().replace(/\s+/g,'_')||'Projekt';
+
+/* ---------- Projekte ---------- */
+const dlg=$('#dlg');$('#dClose').onclick=()=>dlg.close();
+function newProj(){pushH();const n=blank();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,n);sel=null;save();setCur('ov');toast('Neues, leeres Projekt angelegt (Rückgängig möglich)')}
+async function openProj(){dlg.showModal();const b=$('#dBody');b.innerHTML='<p class="note">Lade Team-Projekte…</p>';let list=[];
+  if(DB){try{const s=await DB.collection('plans').get();list=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,c)=>(c.updated||'').localeCompare(a.updated||''))}catch(e){}}
+  b.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn pr" data-pa="save" ${DB?'':'disabled'}>„${esc(S.name)}“ im Team speichern</button><button class="btn" data-pa="new">Neues Projekt</button><button class="btn" data-pa="exp">JSON exportieren</button><button class="btn" data-pa="imp">JSON importieren</button></div>
+${DB?'':'<p class="warn">Team-Datenbank nicht erreichbar. Dein Stand bleibt in diesem Browser gespeichert; zum Weitergeben JSON exportieren.</p>'}
+<h3>Team-Projekte</h3>${list.length?list.map(p=>`<div class="pl"><span><b>${esc(p.name)}</b><br><small>${esc(p.client||'')} ${p.updated?'· gespeichert '+esc(new Date(p.updated).toLocaleString('de-DE')):''}</small></span><span class="row"><button class="btn" data-pa="load" data-id="${esc(p.id)}">Öffnen</button><button class="btn dg" data-pa="del" data-id="${esc(p.id)}">×</button></span></div>`).join(''):'<p class="note">Noch keine gespeicherten Projekte.</p>'}`;
+  b._list=list}
+$('#dBody').addEventListener('click',async e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa;
+  if(a==='save'){try{const data=JSON.stringify({...S,views:{}});await DB.doc('plans/'+S.id).set({name:S.name,client:S.client||'',date:S.date||'',updated:new Date().toISOString(),data});toast('Projekt im Team gespeichert');openProj()}catch(err){toast('Speichern nicht möglich')}}
+  if(a==='load'){const p=$('#dBody')._list.find(x=>x.id===b.dataset.id);try{const o=JSON.parse(p.data);if(!o.gw||!o.zones)throw 0;pushH();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o,{views:{}});sel=null;save();dlg.close();setCur('ov');toast('Projekt geladen')}catch(err){toast('Projekt konnte nicht gelesen werden')}}
+  if(a==='del'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Sicher?';return}try{await DB.doc('plans/'+b.dataset.id).delete();openProj()}catch(err){toast('Löschen nicht möglich')}}
+  if(a==='new'){dlg.close();newProj()}
+  if(a==='exp')saveFile(fname(S.name)+'_Verschaltung.json',JSON.stringify({...S,customDevices:CUSTOM.map(t=>({...t,team:undefined}))},null,1));
+  if(a==='imp')$('#fImp').click()});
+$('#fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o.gw||!o.zones)throw 0;const cd=o.customDevices||[];delete o.customDevices;
+  pushH();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o,{views:{}});S.id=S.id||uid();for(const t of cd)if(!CUSTOM.some(x=>x.id===t.id))await saveDev({...t,team:undefined});sel=null;save();dlg.close();setCur('ov');toast('Projekt importiert')}catch(err){toast('Datei ist kein gültiger Verschaltungsplan')}e.target.value=''};
+$('#bProj').onclick=openProj;$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
+
+
+/* ---------- Gesamtplan (Übersicht, DIN A0) ---------- */
+const A0R=1189/841;
+function devList(k){const g=S.gw[k];return g.nodes.map(n=>({n,z:(zoneOf(g,n)||{name:'ohne Zone'}).name})).sort((a,b)=>a.z.localeCompare(b.z,'de')||String(a.n.name).localeCompare(String(b.n.name),'de',{numeric:true}))}
+function zset(k){const g=S.gw[k];return new Set(g.nodes.map(n=>(zoneOf(g,n)||{}).id).filter(Boolean))}
+function fitBox(b,ar){if(!b||!ar)return b;if(b.w/b.h<ar){const nw=b.h*ar;return{x:b.x-(nw-b.w)/2,y:b.y,w:nw,h:b.h}}const nh=b.w/ar;return{x:b.x,y:b.y-(nh-b.h)/2,w:b.w,h:nh}}
+function ovPlan(ar){const WT=5000,HT=Math.round(WT/(ar||A0R)),GP=70,HD=110,F='font-family="Manrope,Arial,sans-serif"',bx={};GWK.forEach(k=>bx[k]=bbox(k));
+  let best=null;for(const[cols,rows]of[[2,2],[1,4],[4,1]]){const CW=(WT-(cols+1)*GP)/cols,CH=(HT-(rows+1)*GP)/rows;if(CH-HD<120)continue;
+    const sc=Math.min(...GWK.filter(k=>bx[k]).map(k=>Math.min((CW-60)/bx[k].w,(CH-HD-60)/bx[k].h)),9);if(!best||sc>best.sc)best={cols,rows,CW,CH,sc}}
+  const{cols,CW,CH}=best;let s='';
+  GWK.forEach((k,i)=>{const cx=GP+(i%cols)*(CW+GP),cy=GP+Math.floor(i/cols)*(CH+GP),g=S.gw[k],b=bx[k],c=GW[k];
+    s+=`<g data-go="${k}"><rect class="tf" x="${cx}" y="${cy}" width="${CW}" height="${CH}" rx="28" fill="#17163f" stroke="${c.c}" stroke-width="5"/><path d="M${cx} ${cy+28}a28 28 0 0 1 28-28h${CW-56}a28 28 0 0 1 28 28v${HD-28}h-${CW}z" fill="${c.c}"/><text x="${cx+36}" y="${cy+74}" fill="${c.t}" ${F} font-weight="800" font-size="54">${c.n}</text><text x="${cx+CW-36}" y="${cy+72}" text-anchor="end" fill="${c.t}" ${F} font-weight="700" font-size="34">${g.nodes.length} Geräte · ${g.links.length} Kabel</text>`;
+    if(b){const aw=CW-60,ah=CH-HD-60,sc=Math.min(3,aw/b.w,ah/b.h),tx=cx+30+(aw-b.w*sc)/2,ty=cy+HD+30+(ah-b.h*sc)/2;s+=`<g transform="translate(${tx} ${ty}) scale(${sc}) translate(${-b.x} ${-b.y})">${svgBody(k,{export:true,zf:zset(k)})}</g>`}
+    else s+=`<text x="${cx+CW/2}" y="${cy+HD+(CH-HD)/2}" text-anchor="middle" fill="#8e8cba" ${F} font-size="46" font-weight="700">noch keine Geräte</text>`;
+    s+='</g>'});
+  return{s,w:WT,h:HT}}
+$('#gpz').addEventListener('click',e=>{const b=e.target.closest('[data-zm]');if(!b)return;$('#gp').style.setProperty('--z',b.dataset.zm);$('#gpz').querySelectorAll('[data-zm]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function rasterSvg(inner,vb,mmW,mmH){return new Promise((res,rej)=>{const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" width="${vb.w}" height="${vb.h}"><rect x="${vb.x}" y="${vb.y}" width="${vb.w}" height="${vb.h}" fill="#121130"/>${inner}</svg>`;
+  const img=new Image();img.onload=()=>{const draw=dpi=>{const sc=Math.min(mmW/25.4*dpi/vb.w,mmH/25.4*dpi/vb.h);let cw=vb.w*sc,ch=vb.h*sc;const lim=Math.min(1,16000/cw,16000/ch,Math.sqrt(90e6/(cw*ch)));cw=Math.max(1,Math.round(cw*lim));ch=Math.max(1,Math.round(ch*lim));
+      const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');if(!x)throw new Error('canvas');x.drawImage(img,0,0,cw,ch);const u=c.toDataURL('image/jpeg',.9);c.width=c.height=0;if(u.length<200)throw new Error('leer');return u};
+    let url;try{url=draw(150)}catch(e){try{url=draw(72)}catch(e2){return rej(e2)}}res({url,w:vb.w,h:vb.h})};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})}
+const hexRgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');const v=m?parseInt(m[1],16):0x8e8cba;return[(v>>16)&255,(v>>8)&255,v&255]};
+function a0Frame(d,PW,PH,title,p,n,N){const cs=[[220,50,90],[142,48,106],[45,45,125]];
+  for(let i=0;i<120;i++){const t=i/119,a=t<.5?cs[0]:cs[1],b=t<.5?cs[1]:cs[2],u=t<.5?t*2:(t-.5)*2;d.setFillColor(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u);d.rect(i*PW/120,48,PW/120+.3,4,'F')}
+  try{d.addImage(LOGO,'JPEG',PW-92,3,64,42)}catch(e){}
+  d.setTextColor(23,22,58);d.setFont('helvetica','bold');d.setFontSize(56);d.text('Wire it up!  ·  '+asc(title),20,27);
+  d.setFont('helvetica','normal');d.setFontSize(24);d.setTextColor(98,96,126);d.text(asc([S.name,S.client,S.date&&new Date(S.date+'T12:00').toLocaleDateString('de-DE')].filter(Boolean).join('  ·  ')),20,41);
+  const tot=GWK.reduce((a,k)=>a+S.gw[k].nodes.length,0),totc=GWK.reduce((a,k)=>a+S.gw[k].links.length,0);
+  const inh=p==='all'?`Gesamtplan · ${GWK.length} Gewerke · ${tot} Geräte · ${totc} Kabel`:`Gewerk ${GW[p].n} · ${S.gw[p].nodes.length} Geräte · ${S.gw[p].links.length} Kabel`;
+  const cells=[['Projekt',S.name||'-'],['Kunde / Veranstaltung',S.client||'-'],['Datum',S.date?new Date(S.date+'T12:00').toLocaleDateString('de-DE'):'-'],['Inhalt',inh],['Format / Blatt',`DIN A0 quer · Blatt ${n} von ${N}`],['Erstellt von','btl Veranstaltungstechnik']];
+  const wd=[200,220,110,330,170,PW-40-1030],y0=PH-52;let x=20;d.setDrawColor(45,45,125);d.setLineWidth(.6);
+  cells.forEach(([l,v],i)=>{d.rect(x,y0,wd[i],34);d.setFont('helvetica','normal');d.setFontSize(12);d.setTextColor(98,96,126);d.text(l,x+4,y0+9);d.setFont('helvetica','bold');d.setFontSize(19);d.setTextColor(23,22,58);
+    let t=asc(v);while(t.length>3&&d.getTextWidth(t)>wd[i]-8)t=t.slice(0,-1);d.text(t,x+4,y0+25);x+=wd[i]});
+  if(p!=='all'){const c=hexRgb(GW[p].c);d.setFillColor(...c);d.rect(20,y0,4,34,'F')}
+  d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(98,96,126);d.text('Erstellt '+new Date().toLocaleDateString('de-DE')+' mit Wire it up! · Portangaben der Gerätevorlagen ungeprüft · Kabelliste und IP-Adressen im DIN-A3-Export',20,PH-8)}
+function a0List(d,PW,PH,k){const g=S.gw[k],L=devList(k),x0=PW-270,w=250,c=hexRgb(GW[k].c),yMax=PH-64;let y=60;
+  d.setFillColor(...c);d.rect(x0,y,w,14,'F');d.setTextColor(...(GW[k].t==='#fff'?[255,255,255]:[29,21,0]));d.setFont('helvetica','bold');d.setFontSize(20);d.text('Geräteliste '+asc(GW[k].n),x0+5,y+9.8);d.text(String(g.nodes.length),x0+w-5,y+9.8,{align:'right'});y+=14;
+  let z0=null;for(let i=0;i<L.length;i++){const r=L[i];const need=(r.z!==z0?9:0)+11;if(y+need>yMax){d.setFont('helvetica','italic');d.setFontSize(12);d.setTextColor(98,96,126);d.text(`+ ${L.length-i} weitere Geräte – vollständig im DIN-A3-Export`,x0+3,y+7);break}
+    if(r.z!==z0){z0=r.z;d.setFillColor(18,17,48);d.rect(x0,y,w,8,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(12);d.text(asc(r.z),x0+4,y+5.6);y+=8}
+    if(i%2){d.setFillColor(244,243,248);d.rect(x0,y,w,11,'F')}d.setTextColor(23,22,58);d.setFont('helvetica','bold');d.setFontSize(14);let t=asc(r.n.name)+(r.n.ref?'  (gemeinsamer Verteiler)':'');while(t.length>3&&d.getTextWidth(t)>w-8)t=t.slice(0,-1);d.text(t,x0+4,y+5);
+    d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(98,96,126);t=asc([r.n.mfr,r.n.model].filter(Boolean).join(' ')+(r.n.ip?'  ·  IP '+r.n.ip:''));while(t.length>3&&d.getTextWidth(t)>w-8)t=t.slice(0,-1);d.text(t,x0+4,y+9.4);y+=11}
+  d.setDrawColor(...c);d.setLineWidth(.6);d.rect(x0,60,w,Math.min(y,yMax+8)-60)}
+async function exportA0(pages){if(!window.jspdf)return toast('PDF-Bibliothek lädt noch – bitte gleich nochmal');pages=pages.filter(p=>p==='all'||S.gw[p].nodes.length);if(!pages.length)return toast('Noch keine Geräte für einen A0-Plan');
+  const{jsPDF}=window.jspdf;const d=new jsPDF({orientation:'landscape',unit:'mm',format:'a0',compress:true});const PW=1189,PH=841,top=60,bot=PH-62;
+  for(let i=0;i<pages.length;i++){const p=pages[i];if(i)d.addPage('a0','landscape');toast(`DIN-A0-Blatt ${i+1} von ${pages.length} wird erstellt…`);await new Promise(r=>setTimeout(r,30));
+    a0Frame(d,PW,PH,p==='all'?'Gesamtplan aller Gewerke':'Plan '+GW[p].n,p,i+1,pages.length);
+    const aw=p==='all'?PW-40:PW-40-260,ah=bot-top;let im;
+    if(p==='all'){const o=ovPlan(aw/ah);im=await rasterSvg(o.s,{x:0,y:0,w:o.w,h:o.h},aw,ah)}else{im=await rasterSvg(svgBody(p,{export:true,zf:zset(p)}),fitBox(bbox(p),aw/ah),aw,ah)}
+    const sc=Math.min(aw/im.w,ah/im.h);d.addImage(im.url,'JPEG',20+(aw-im.w*sc)/2,top+(ah-im.h*sc)/2,im.w*sc,im.h*sc,undefined,'FAST');
+    if(p!=='all')a0List(d,PW,PH,p)}
+  await saveFile(fname(S.name)+'_DIN-A0'+(pages.includes('all')?'_Gesamtplan':'')+(pages.length===1&&pages[0]!=='all'?'_'+GW[pages[0]].n:'')+'.pdf',d.output('blob'));toast('DIN-A0-PDF erstellt')}
+const dlgP=$('#dlgP');$('#dPClose').onclick=()=>dlgP.close();
+function openPdf(){const ov=cur==='ov',used=GWK.filter(k=>S.gw[k].nodes.length);
+  $('#dPBody').innerHTML=(ov?`<label class="opt"><input type="checkbox" id="pA0all" checked><span><b>DIN A0 – Gesamtplan</b><small>Alle Gewerke auf einem Blatt, nach Gewerken sortiert</small></span></label>
+<label class="opt"><input type="checkbox" id="pA0gw" checked><span><b>DIN A0 – ein Blatt je Gewerk</b><small>Plan mit Geräteliste nach Zonen${used.length?' · '+used.map(k=>GW[k].n).join(', '):' · noch keine Geräte'}</small></span></label>`
+  :`<label class="opt"><input type="checkbox" id="pA0gw" checked><span><b>DIN A0 – Plan ${GW[cur].n}</b><small>Plan mit Geräteliste nach Zonen</small></span></label>`)+
+  `<label class="opt"><input type="checkbox" id="pA3"><span><b>DIN A3 – Dokumentation</b><small>${ov?'Zonen-Übersicht, Pläne, Kabellisten und IP-Adressen':'Plan und Kabelliste'} (bisheriger Export)</small></span></label>
+<p class="note">A0-Blätter werden mit 150 dpi gerechnet und können 10–40 MB groß werden. Der Plan-Hintergrund ist Nachtblau wie auf dem Bildschirm.</p><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="pCancel">Abbrechen</button><button class="btn pr" id="pGo">PDF erstellen</button></div>`;
+  $('#pCancel').onclick=()=>dlgP.close();
+  $('#pGo').onclick=async()=>{const all=ov&&$('#pA0all').checked,gw=$('#pA0gw').checked,a3=$('#pA3').checked;if(!all&&!gw&&!a3)return toast('Bitte mindestens ein Format wählen');dlgP.close();
+    try{if(all||gw)await exportA0([...(all?['all']:[]),...(gw?(ov?GWK:[cur]):[])]);if(a3)await exportPDF()}catch(e){toast('PDF konnte nicht erstellt werden')}};
+  dlgP.showModal()}
+$('#gpPdf').onclick=openPdf;
+
+/* ---------- Export ---------- */
+function csvAll(){const gs=cur==='ov'?GWK:[cur];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[['Gewerk','Nr','Von','IP Von','Port','Zone','Nach','IP Nach','Port','Zone','Signal/Protokoll','Länge m','Bezeichnung','Status'].map(q).join(';')];
+  gs.forEach(k=>cableRows(k).forEach(r=>lines.push([GW[k].n,r.i,r.from,r.na.ip||'',r.fp,r.fz,r.to,r.nb.ip||'',r.tp,r.tz,r.disp,r.l.len,r.l.lab,r.st==='ok'?'ok':r.st==='adapter'?'Adapter':'passt nicht'].map(q).join(';'))));
+  saveFile(fname(S.name)+'_Kabelliste'+(cur==='ov'?'':'_'+GW[cur].n)+'.csv','﻿'+lines.join('\r\n'))}
+$('#bCsv').onclick=csvAll;
+function bbox(gk){const g=S.gw[gk];let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;const add=(a,b,c,d)=>{x1=Math.min(x1,a);y1=Math.min(y1,b);x2=Math.max(x2,c);y2=Math.max(y2,d)};
+  g.nodes.forEach(n=>{add(n.x,n.y,n.x+W,n.y+nodeH(g,n));const z=zoneOf(g,n);if(z){const r=zr(g,z);add(r.x,r.y,r.x+r.w,r.y+r.h)}});if(x1>x2)return null;return{x:x1-30,y:y1-30,w:x2-x1+60,h:y2-y1+60}}
+function svgPng(gk,ar){return new Promise((res,rej)=>{const b0=bbox(gk);if(!b0)return res(null);const b=fitBox(b0,ar);const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" width="${b.w}" height="${b.h}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#121130"/>${svgBody(gk,{export:true})}</svg>`;
+  const img=new Image();img.onload=()=>{const sc=Math.min(3,4200/b.w,4200/b.h),c=document.createElement('canvas');c.width=Math.round(b.w*sc);c.height=Math.round(b.h*sc);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);res({url:c.toDataURL('image/jpeg',.92),w:b.w,h:b.h})};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})}
+const asc=s=>String(s??'').replace(/[→]/g,'->').replace(/[≠]/g,'!=').replace(/[↔]/g,'<->').replace(/[–—]/g,'-').replace(/[…]/g,'...').replace(/[^\x00-\xFF]/g,'');
+async function exportPDF(){if(!window.jspdf)return toast('PDF-Bibliothek lädt noch – bitte gleich nochmal');toast('PDF wird erstellt…');
+  const{jsPDF}=window.jspdf;const d=new jsPDF({orientation:'landscape',unit:'mm',format:'a3'});const PW=420,PH=297;let first=true;
+  const head=sub=>{if(!first)d.addPage();first=false;d.setFillColor(255,255,255);d.rect(0,0,PW,24,'F');const cs=[[220,50,90],[142,48,106],[45,45,125]];for(let i=0;i<60;i++){const t=i/59,a=t<.5?cs[0]:cs[1],b=t<.5?cs[1]:cs[2],u=t<.5?t*2:(t-.5)*2;d.setFillColor(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u);d.rect(i*PW/60,24,PW/60+.2,1.6,'F')}
+    try{d.addImage(LOGO,'JPEG',PW-42,3,28,18.5)}catch(e){}d.setTextColor(23,22,58);d.setFont('helvetica','bold');d.setFontSize(18);d.text('Wire it up!  ·  '+asc(sub),12,12);d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(98,96,126);
+    d.text(asc([S.name,S.client,S.date&&new Date(S.date+'T12:00').toLocaleDateString('de-DE')].filter(Boolean).join('  ·  ')),12,19);d.setFontSize(8);d.text('Seite '+d.getNumberOfPages(),PW-12,PH-6,{align:'right'});d.text('btl Veranstaltungstechnik · erstellt '+new Date().toLocaleDateString('de-DE')+' · Portangaben der Vorlagen ungeprüft',12,PH-6)};
+  const table=(gk,rows)=>{const cols=[['#',8],['Von',46],['IP',26],['Port',28],['Zone',24],['Nach',46],['IP',26],['Port',28],['Zone',24],['Signal/Protokoll',34],['Länge m',15],['Bezeichnung',28],['Status',20]];let y=34;
+    const hdr=()=>{d.setFillColor(18,17,48);d.rect(12,y-5,PW-24,7,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(9);let x=14;cols.forEach(([c,w])=>{d.text(c,x,y);x+=w});y+=7;d.setFont('helvetica','normal')};hdr();
+    rows.forEach((r,i)=>{if(y>PH-14){head('Kabelliste '+GW[gk].n+' (Forts.)');y=34;hdr()}if(i%2){d.setFillColor(244,243,248);d.rect(12,y-4.5,PW-24,6.4,'F')}d.setTextColor(23,22,58);d.setFontSize(8.5);
+      const v=[r.i,r.from,r.na.ip||'',r.fp,r.fz,r.to,r.nb.ip||'',r.tp,r.tz,r.disp,r.l.len,r.l.lab,r.st==='ok'?'ok':r.st==='adapter'?'Adapter':'PASST NICHT'];let x=14;cols.forEach(([c,w],j)=>{let t=asc(v[j]);while(t.length>2&&d.getTextWidth(t)>w-2)t=t.slice(0,-1);if(j===12&&r.st==='bad')d.setTextColor(220,50,90);d.text(t,x,y);x+=w});y+=6.4})};
+  const gs=cur==='ov'?GWK:[cur];
+  if(cur==='ov'){head('Übersicht');d.setTextColor(23,22,58);d.setFontSize(11);let y=38;const cw=(PW-24-50)/4;d.setFont('helvetica','bold');d.text('Zone',14,y);GWK.forEach((k,i)=>d.text(GW[k].n,64+i*cw,y));d.setFont('helvetica','normal');y+=8;
+    [...S.zones,{id:'',name:'ohne Zone'}].forEach(z=>{d.setFont('helvetica','bold');d.text(asc(z.name),14,y);d.setFont('helvetica','normal');let mh=1;GWK.forEach((k,i)=>{const g=S.gw[k],ns=g.nodes.filter(n=>(zoneOf(g,n)||{id:''}).id===z.id).map(n=>asc(n.name));const lines=d.splitTextToSize(ns.length?ns.join(', '):'-',cw-6);d.setFontSize(9);d.text(lines.slice(0,6),64+i*cw,y);d.setFontSize(11);mh=Math.max(mh,Math.min(6,lines.length))});y+=mh*4.5+5;d.setDrawColor(226,224,238);d.line(12,y-4,PW-12,y-4)})}
+  for(const k of gs){const g=S.gw[k];if(!g.nodes.length)continue;head('Plan '+GW[k].n);const im=await svgPng(k,(PW-24)/(PH-46));if(im){const mw=PW-24,mh=PH-46,sc=Math.min(mw/im.w,mh/im.h);d.addImage(im.url,'JPEG',12+(mw-im.w*sc)/2,30,im.w*sc,im.h*sc)}
+    const rows=cableRows(k);if(rows.length){head('Kabelliste '+GW[k].n);table(k,rows)}}
+  const ipr=ipRows();if(!first&&ipr.length&&(cur==='ov'||cur==='netz')){head('IP-Adressen');let y=34;d.setFillColor(18,17,48);d.rect(12,y-5,PW-24,7,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(9);[['IP-Adresse',14],['Gerät',60],['Hersteller / Modell',140],['Gewerk',250],['Zone',290]].forEach(([t,x])=>d.text(t,x,y));y+=7;d.setFont('helvetica','normal');
+    ipr.forEach((r,i)=>{if(y>PH-14){head('IP-Adressen (Forts.)');y=34}if(i%2){d.setFillColor(244,243,248);d.rect(12,y-4.5,PW-24,6.4,'F')}d.setTextColor(23,22,58);d.setFontSize(8.5);[[r.n.ip,14],[r.n.name,60],[r.n.mfr+' / '+r.n.model,140],[r.k,250],[r.z,290]].forEach(([t,x])=>d.text(asc(t).slice(0,60),x,y));y+=6.4})}
+  if(first)return toast('Noch nichts zu exportieren');
+  await saveFile(fname(S.name)+'_Verschaltungsplan'+(cur==='ov'?'':'_'+GW[cur].n)+'.pdf',d.output('blob'))}
+$('#bPdf').onclick=openPdf;
+
+/* ---------- Start ---------- */
+$('#logo').src=LOGO;
+let m0='expert';const h0=location.hash.slice(1);if(h0==='easy')m0='easy';
+setMode(m0);if(cur==='ov')tab='proj';const nv0=cur!=='ov'&&!S.views[cur];render();if(nv0)requestAnimationFrame(()=>fit());
+initCaps();
+}
+</script>
+</body>
+</html>

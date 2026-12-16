@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>btl Planungstools</title>
+<meta name="claude:search" content="Ein gemeinsames Planungstool für Veranstaltungstechnik mit Startseite und fünf enthaltenen Tools: Display the World! für Projektion, LED und Kamera, Make some Noise! für Ton, Light it up! für Licht, Strom und DMX, Rig it up! für Rigging und Wire it up! für Verschaltungspläne. Auf der Startseite Easy oder Expert wählen und eine Kachel öffnen; in jedem Tool führt ein Haus neben dem PDF-Button zurück zur Startseite. Weißer Kopf mit btl-Logo, Farbverlauf von Pink über Violett zu Dunkelblau.">
+<link href="vendor/fonts/manrope.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0d1013);--panel:light-dark(#fff,#161a1f);--ink:light-dark(#101418,#e9ecef);--mute:light-dark(#5b6570,#9aa4ae);--line:light-dark(#dde1e6,#2a3038);--b1:#DC325A;--bm:#8E306A;--b2:#2D2D7D;--grad:linear-gradient(90deg,#DC325A 0%,#8E306A 50%,#2D2D7D 100%);--stage:#121130}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#fff;color:#101418;color-scheme:light;border-bottom:3px solid transparent;border-image:var(--grad) 1}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;padding-block:8px}
+header .ttl b{display:block;font-size:20px;font-weight:800;line-height:1.1}
+header .ttl span{font-size:13px;color:#5b6570}
+.logo{height:52px;width:auto;display:block}
+</style>
+<header><div class="wrap">
+  <div class="ttl"><b>Planungstools</b><span>Projektion · Ton · Licht · Rigging · Verschaltung</span></div>
+  <img class="logo" alt="btl – Live. Digital. On-site." src="data:image/png;base64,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">
+</div></header>
+
+<style>
+.hero{background:var(--grad);color:#fff;padding:44px 0 56px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.hero p{margin:0 0 26px;max-width:62ch;font-size:17px;opacity:.92}
+.sw{display:inline-flex;background:rgba(0,0,0,.25);border-radius:999px;padding:5px;gap:4px}
+.sw button{font:700 17px Manrope,sans-serif;border:0;border-radius:999px;padding:12px 30px;min-height:48px;cursor:pointer;background:transparent;color:#fff}
+.sw button.on{background:#fff;color:var(--b2)}
+.sw button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hint{margin-top:14px;font-size:15px;min-height:1.5em;opacity:.95}
+</style>
+<section class="hero"><div class="wrap">
+  <h1>Die btl-Helferlein wünschen dir viel Spaß!</h1>
+  <p>Modus wählen, dann direkt ins passende Tool springen. Der Modus wird mitgegeben und lässt sich im Tool jederzeit umschalten.</p>
+  <div class="sw" id="sw" role="group" aria-label="Modus">
+    <button data-m="easy" aria-pressed="true" class="on">Easy</button>
+    <button data-m="expert" aria-pressed="false">Expert</button>
+  </div>
+  <div class="hint" id="hint"></div>
+</div></section>
+
+<style>
+.xs{position:relative;margin-top:56px}
+.xbg{position:absolute;left:-16px;top:-36px;width:calc(100% + 32px);height:calc(100% + 72px);pointer-events:none;z-index:0;overflow:visible}
+.grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto 48px auto;column-gap:24px}
+.grid .card:nth-child(1){grid-area:1/1}.grid .card:nth-child(2){grid-area:1/3}.grid .card:nth-child(3){grid-area:3/1}.grid .card:nth-child(4){grid-area:3/3}.grid .card:nth-child(5){grid-area:1/2/4/3;align-self:center}
+@media (max-width:820px){.grid{grid-template-columns:1fr;grid-template-rows:none;gap:20px}.grid .card:nth-child(n){grid-area:auto}.xbg{opacity:.35}}
+.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;box-shadow:0 10px 30px rgba(16,20,24,.12);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.card:hover,.card:focus-visible{transform:translateY(-10px) scale(1.05);box-shadow:0 28px 60px rgba(16,20,24,.28);z-index:2;position:relative}
+.pic svg{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.card:hover .pic svg,.card:focus-visible .pic svg{transform:scale(1.08)}
+.card:focus-visible{outline:3px solid var(--b1);outline-offset:3px}
+.pic{background:#fff;aspect-ratio:16/9;display:block;border-bottom:3px solid transparent;border-image:var(--grad) 1}
+.pic svg{width:100%;height:100%;display:block}
+.body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.gw{font-size:13px;font-weight:700;color:var(--b1)}
+.card h2{font-size:26px;line-height:1.05;margin:0;font-weight:800}
+.card p{margin:0;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.tags li{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:light-dark(#eef0f3,#22272e)}
+.tags li.x{background:light-dark(#f6e4ea,#3a1d29);color:light-dark(#a3203f,#f08aa3)}
+.tags li.x[hidden]{display:none}
+.go{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.go span{display:inline-flex;align-items:center;gap:8px;background:var(--grad);color:#fff;font-weight:700;padding:12px 20px;border-radius:10px;min-height:44px}
+.go small{font-size:13px;color:var(--mute)}
+</style>
+<main class="wrap">
+  <div class="xs">
+  <svg class="xbg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="xbgG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DC325A"/><stop offset=".5" stop-color="#8E306A"/><stop offset="1" stop-color="#2D2D7D"/></linearGradient></defs><polygon points="22,0 50,28 78,0 100,22 72,50 100,78 78,100 50,72 22,100 0,78 28,50 0,22" fill="none" stroke="url(#xbgG)" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="miter"/></svg>
+  <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<style>
+footer{margin-top:40px;padding:22px 0 30px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+</style>
+<footer><div class="wrap"><span>Das Haus neben dem PDF-Button führt in jedem Tool zurück zur Startseite.</span><span>Julian Siewertsen · erstellt 15.12.2026 · Version 1.0</span><span>btl – Live. Digital. On-site.</span></div></footer>
+
+<script>
+{
+const T=[
+ {id:'dtw',gw:'Gewerk Projektion & Video',name:'Display the World!',url:'display-the-world/index.html',
+  txt:'Projektionsabstände, Softedge, LED-Wände mit Verkabelung und Montage, Displays und Kamera-Planung in 3D.',
+  tags:['Projektion','LED-Wand','Displays','Kamera'],
+  svg:`<defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#DC325A" stop-opacity=".75"/><stop offset="1" stop-color="#2D2D7D" stop-opacity=".15"/></linearGradient></defs>
+  <rect x="330" y="50" width="230" height="140" rx="4" fill="#fff" opacity=".92"/><rect x="330" y="50" width="230" height="140" rx="4" fill="url(#g1)" opacity=".35"/>
+  <g stroke="#8E306A" stroke-width="2" opacity=".6"><line x1="445" y1="50" x2="445" y2="190"/><line x1="330" y1="120" x2="560" y2="120"/></g>
+  <polygon points="110,190 330,50 330,190" fill="#DC325A" opacity=".25"/><polygon points="110,190 330,50 560,50 330,190" fill="#fff" opacity=".07"/>
+  <rect x="60" y="176" width="80" height="34" rx="5" fill="#e9ecef"/><circle cx="128" cy="193" r="10" fill="#2D2D7D"/><circle cx="128" cy="193" r="5" fill="#DC325A"/>
+  <rect x="0" y="250" width="640" height="110" fill="#0b0a22"/><rect x="300" y="208" width="290" height="42" fill="#1c1b44"/>`},
+ {id:'liu',gw:'Gewerk Licht',name:'Light it up!',url:'light-it-up/index.html',
+  txt:'DMX-Adressen und DIP-Schalter, Gobo-Projektion, Farbe, Lux und Stromverteilung für Movinglights.',
+  tags:['Licht','Strom','DMX'],
+  svg:`<defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#DC325A" stop-opacity=".05"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E306A" stop-opacity=".8"/><stop offset="1" stop-color="#2D2D7D" stop-opacity=".05"/></linearGradient></defs>
+  <rect x="0" y="34" width="640" height="10" fill="#3a3966"/>
+  <polygon points="160,58 60,300 250,300" fill="url(#g2)"/><polygon points="320,58 250,300 400,300" fill="url(#g3)"/><polygon points="480,58 390,300 590,300" fill="url(#g2)"/>
+  <g fill="#e9ecef"><rect x="144" y="44" width="32" height="22" rx="4"/><rect x="304" y="44" width="32" height="22" rx="4"/><rect x="464" y="44" width="32" height="22" rx="4"/></g>
+  <rect x="0" y="300" width="640" height="60" fill="#0b0a22"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"><ellipse cx="155" cy="300" rx="95" ry="12"/><ellipse cx="490" cy="300" rx="100" ry="12"/></g>
+  <ellipse cx="325" cy="300" rx="75" ry="10" fill="#DC325A" opacity=".55"/>`},
+ {id:'msn',gw:'Gewerk Ton',name:'Make some Noise!',url:'make-some-noise/index.html',
+  txt:'Raum und Beschallung mit Abdeckungskarte, Signale mit Stageplot sowie Pult-, Stagebox- und Endstufenwahl.',
+  tags:['Raum & Beschallung','Signale','System'],
+  svg:`<defs><radialGradient id="g4" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#DC325A" stop-opacity=".85"/><stop offset=".55" stop-color="#8E306A" stop-opacity=".45"/><stop offset="1" stop-color="#2D2D7D" stop-opacity="0"/></radialGradient></defs>
+  <path d="M110 180 L640 20 L640 340 Z" fill="url(#g4)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"><path d="M200 120 A80 80 0 0 1 200 240"/><path d="M270 90 A140 140 0 0 1 270 270"/><path d="M345 62 A200 200 0 0 1 345 298"/></g>
+  <g fill="#e9ecef"><rect x="60" y="60" width="56" height="34" rx="3"/><rect x="60" y="98" width="56" height="34" rx="3"/><rect x="60" y="136" width="56" height="34" rx="3"/><rect x="60" y="174" width="56" height="34" rx="3"/><rect x="62" y="212" width="52" height="32" rx="3"/></g>
+  <g fill="#2D2D7D"><circle cx="88" cy="77" r="9"/><circle cx="88" cy="115" r="9"/><circle cx="88" cy="153" r="9"/><circle cx="88" cy="191" r="9"/><circle cx="88" cy="228" r="8"/></g>
+  <rect x="84" y="30" width="8" height="30" fill="#3a3966"/>`},
+ {id:'wiu',gw:'Alle Gewerke · Verschaltung',name:'Wire it up!',url:'wire-it-up/index.html',
+  txt:'Verschaltungspläne für Bild, Ton, Licht und Netzwerk: Geräte verbinden, Zonen von Bühne bis FOH, eigene Gerätedatenbank.',
+  tags:['Bild','Ton','Licht','Netzwerk','Zonen'],
+  svg:`<g fill='#fff' fill-opacity='.05' stroke='#fff' stroke-opacity='.18' stroke-dasharray='6 6'><rect x='20' y='30' width='180' height='300' rx='10'/><rect x='230' y='30' width='180' height='300' rx='10'/><rect x='440' y='30' width='180' height='300' rx='10'/></g>
+  <g fill='none' stroke-width='4' stroke-linecap='round'><path d='M160 90 C 230 90, 210 150, 270 150' stroke='#DC325A'/><path d='M160 200 C 230 200, 210 150, 270 160' stroke='#8E306A'/><path d='M370 155 C 430 155, 420 100, 480 100' stroke='#DC325A'/><path d='M370 165 C 430 165, 420 250, 480 250' stroke='#6b6bd6'/><path d='M160 280 C 300 300, 380 300, 480 260' stroke='#6b6bd6' stroke-dasharray='2 8'/></g>
+  <g fill='#e9ecef'><rect x='60' y='70' width='100' height='40' rx='5'/><rect x='60' y='180' width='100' height='40' rx='5'/><rect x='60' y='262' width='100' height='36' rx='5'/><rect x='270' y='125' width='100' height='60' rx='5'/><rect x='480' y='80' width='100' height='40' rx='5'/><rect x='480' y='230' width='100' height='40' rx='5'/></g>
+  <g fill='#2D2D7D'><circle cx='160' cy='90' r='6'/><circle cx='160' cy='200' r='6'/><circle cx='160' cy='280' r='6'/><circle cx='270' cy='150' r='6'/><circle cx='270' cy='160' r='6'/><circle cx='370' cy='155' r='6'/><circle cx='370' cy='165' r='6'/><circle cx='480' cy='100' r='6'/><circle cx='480' cy='250' r='6'/><circle cx='480' cy='260' r='6'/></g>
+  <g fill='#DC325A'><rect x='285' y='140' width='40' height='6' rx='2'/><rect x='285' y='152' width='60' height='6' rx='2' opacity='.6'/><rect x='285' y='164' width='30' height='6' rx='2' opacity='.4'/></g>
+  <g font-family='Manrope,sans-serif' font-size='16' font-weight='700' fill='#fff' fill-opacity='.55'><text x='34' y='54'>BÜHNE</text><text x='244' y='54'>FOH</text><text x='454' y='54'>BACK OF HOUSE</text></g>`},
+ {id:'rig',gw:'Gewerk Rigging',name:'Rig it up!',url:'rig-it-up/index.html',
+  txt:'Lastverteilung an der Traverse, Anschlagarten mit Stahlseil und Steelflex, Motoren, C1 und Stoppkategorie, Sicherheits-Checkliste.',
+  tags:['Traverse','Anschlagmittel','Motoren','C1'],
+  svg:''}
+];
+/* Kachelbilder im btl-Logo-Look: schwarze Flaechen, 45-Grad-Kanten, Verlauf + btl-X */
+const K='#101418';
+const G=p=>`<defs><linearGradient id='${p}' gradientUnits='userSpaceOnUse' x1='40' y1='0' x2='600' y2='0'><stop offset='0' stop-color='#DC325A'/><stop offset='.5' stop-color='#8E306A'/><stop offset='1' stop-color='#2D2D7D'/></linearGradient><linearGradient id='${p}b' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#DC325A'/><stop offset='.5' stop-color='#8E306A'/><stop offset='1' stop-color='#2D2D7D'/></linearGradient></defs>`;
+const XO=(p,x,y,s)=>`<polygon points='22,0 50,28 78,0 100,22 72,50 100,78 78,100 50,72 22,100 0,78 28,50 0,22' transform='translate(${x} ${y}) scale(${s})' fill='none' stroke='url(#${p}b)' stroke-width='${(3/s).toFixed(2)}' stroke-linejoin='miter'/>`;
+const XF=(p,x,y,s)=>`<polygon points='22,0 50,28 78,0 100,22 72,50 100,78 78,100 50,72 22,100 0,78 28,50 0,22' transform='translate(${x} ${y}) scale(${s})' fill='url(#${p}b)'/>`;
+const S={
+ dtw:G('xd')+XO('xd',36,28,.9)+
+  `<polygon points='164,238 370,72 370,194 164,262' fill='url(#xd)' opacity='.18'/>`+
+  `<rect x='370' y='70' width='224' height='126' fill='url(#xd)'/>`+
+  `<g stroke='#fff' stroke-width='3'><line x1='426' y1='70' x2='426' y2='196'/><line x1='482' y1='70' x2='482' y2='196'/><line x1='538' y1='70' x2='538' y2='196'/><line x1='370' y1='112' x2='594' y2='112'/><line x1='370' y1='154' x2='594' y2='154'/></g>`+
+  `<g fill='${K}'><rect x='400' y='196' width='14' height='104'/><rect x='550' y='196' width='14' height='104'/><rect x='60' y='222' width='120' height='58'/><rect x='40' y='300' width='560' height='12'/></g>`+
+  `<circle cx='162' cy='250' r='17' fill='#fff'/><circle cx='162' cy='250' r='8' fill='url(#xdb)'/>`,
+ msn:G('xn')+XO('xn',30,268,.7)+
+  `<g fill='${K}'><rect x='70' y='30' width='90' height='10'/><rect x='80' y='50' width='70' height='30'/><rect x='80' y='84' width='70' height='30'/><rect x='82' y='118' width='70' height='30'/><rect x='86' y='152' width='70' height='30'/><rect x='94' y='186' width='68' height='28'/><rect x='106' y='218' width='64' height='26'/></g>`+
+  `<g fill='none' stroke='url(#xn)' stroke-width='26' stroke-linejoin='miter' stroke-linecap='butt'><polyline points='232,100 292,160 232,220'/><polyline points='322,62 420,160 322,258'/><polyline points='430,26 564,160 430,294'/></g>`,
+ liu:G('xl')+XF('xl',568,8,.44)+
+  `<rect x='40' y='60' width='520' height='16' fill='${K}'/><polyline points='48,74 62,62 76,74 90,62 104,74 118,62 132,74 146,62 160,74 174,62 188,74 202,62 216,74 230,62 244,74 258,62 272,74 286,62 300,74 314,62 328,74 342,62 356,74 370,62 384,74 398,62 412,74 426,62 440,74 454,62 468,74 482,62 496,74 510,62 524,74 538,62 552,74' fill='none' stroke='#fff' stroke-width='2'/>`+
+  `<g fill='none' stroke='url(#xl)' stroke-width='5' stroke-linejoin='miter'><polygon points='140,112 170,112 232,300 78,300'/><polygon points='470,112 500,112 562,300 408,300'/></g>`+
+  `<polygon points='305,112 335,112 404,300 236,300' fill='url(#xl)'/>`+
+  `<g fill='${K}'><rect x='130' y='76' width='50' height='36'/><rect x='295' y='76' width='50' height='36'/><rect x='460' y='76' width='50' height='36'/><rect x='40' y='300' width='560' height='12'/></g>`,
+ wiu:G('xw')+XO('xw',556,286,.5)+
+  `<g stroke='${K}' stroke-opacity='.25' stroke-width='2' stroke-dasharray='6 6'><line x1='212' y1='30' x2='212' y2='320'/><line x1='428' y1='30' x2='428' y2='320'/></g>`+
+  `<g font-family='Manrope,sans-serif' font-size='15' font-weight='800' letter-spacing='1.5' fill='${K}'><text x='60' y='56'>BÜHNE</text><text x='290' y='56'>FOH</text><text x='490' y='56'>BACK OF HOUSE</text></g>`+
+  `<g fill='none' stroke='url(#xw)' stroke-width='8' stroke-linejoin='miter'><polyline points='150,112 200,112 248,160 275,160'/><polyline points='150,222 200,222 232,190 275,190'/><polyline points='365,160 410,160 458,112 490,112'/><polyline points='365,190 410,190 462,242 490,242'/></g>`+
+  `<g fill='${K}'><rect x='60' y='90' width='90' height='44'/><rect x='60' y='200' width='90' height='44'/><rect x='275' y='140' width='90' height='70'/><rect x='490' y='90' width='90' height='44'/><rect x='490' y='220' width='90' height='44'/></g>`+
+  `<g fill='url(#xwb)'><rect x='290' y='154' width='8' height='42'/><rect x='306' y='166' width='8' height='30'/><rect x='322' y='160' width='8' height='36'/><rect x='338' y='172' width='8' height='24'/></g>`+
+  `<g fill='#fff' stroke='${K}' stroke-width='3'><rect x='144' y='106' width='12' height='12'/><rect x='144' y='216' width='12' height='12'/><rect x='269' y='154' width='12' height='12'/><rect x='269' y='184' width='12' height='12'/><rect x='359' y='154' width='12' height='12'/><rect x='359' y='184' width='12' height='12'/><rect x='484' y='106' width='12' height='12'/><rect x='484' y='236' width='12' height='12'/></g>`,
+ rig:G('xr')+XO('xr',566,190,.5)+
+  `<rect x='40' y='30' width='560' height='12' fill='${K}'/>`+
+  `<g stroke='url(#xr)' stroke-width='8' stroke-dasharray='10 4'><line x1='170' y1='42' x2='170' y2='96'/><line x1='470' y1='42' x2='470' y2='96'/></g>`+
+  `<g fill='${K}'><rect x='142' y='96' width='56' height='46'/><rect x='442' y='96' width='56' height='46'/></g>`+
+  `<g stroke='${K}' stroke-width='5'><line x1='170' y1='142' x2='170' y2='176'/><line x1='470' y1='142' x2='470' y2='176'/></g>`+
+  `<rect x='60' y='176' width='520' height='24' fill='${K}'/><polyline points='${Array.from({length:33},(_,i)=>(64+i*16)+','+(i%2?180:196)).join(' ')}' fill='none' stroke='#fff' stroke-width='2'/>`+
+  `<g fill='url(#xr)'><rect x='256' y='200' width='8' height='58'/><polygon points='242,256 278,256 260,284'/><rect x='374' y='200' width='12' height='74'/><polygon points='358,272 402,272 380,306'/></g>`+
+  `<g fill='url(#xrb)'><rect x='140' y='318' width='60' height='10'/><rect x='440' y='310' width='60' height='18'/></g>`
+};
+T.forEach(t=>{if(S[t.id])t.svg=S[t.id]});
+const grid=document.getElementById('grid'),sw=document.getElementById('sw'),hint=document.getElementById('hint');
+/* Sicherheit: Kacheln per DOM-Methoden aufbauen (textContent statt innerHTML),
+   Links nur auf die mitgelieferten Tool-Ordner, Bild-SVG als XML geparst und von Skripten/Event-Attributen bereinigt. */
+const SAFE_URL=/^[a-z-]+\/index\.html$/;
+const SVGNS='http://www.w3.org/2000/svg';
+const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=String(txt);return e};
+function svgFrom(markup){
+  const svg=document.createElementNS(SVGNS,'svg');
+  svg.setAttribute('viewBox','0 0 640 360');svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.setAttribute('aria-hidden','true');
+  const doc=new DOMParser().parseFromString('<svg xmlns="'+SVGNS+'">'+String(markup||'')+'</svg>','image/svg+xml');
+  if(doc.querySelector('parsererror'))return svg;
+  doc.querySelectorAll('script,foreignObject,iframe,a').forEach(n=>n.remove());
+  doc.querySelectorAll('*').forEach(n=>{for(const at of [...n.attributes]){if(/^on/i.test(at.name)||/href$/i.test(at.name))n.removeAttribute(at.name)}});
+  for(const n of [...doc.documentElement.childNodes])svg.appendChild(document.importNode(n,true));
+  return svg;
+}
+['dtw','msn','liu','rig','wiu'].map(i=>T.find(t=>t.id===i)).filter(t=>t&&SAFE_URL.test(t.url)).forEach(t=>{
+  const a=mk('a','card');a.id='c-'+String(t.id).replace(/[^A-Za-z0-9_-]/g,'');a.dataset.u=t.url;a.href=t.url+'#easy';a.rel='noopener noreferrer';
+  const pic=mk('span','pic');pic.appendChild(svgFrom(t.svg));
+  const body=mk('span','body');
+  body.append(mk('span','gw',t.gw),mk('h2',null,t.name),mk('p',null,t.txt));
+  const ul=mk('ul','tags');(t.tags||[]).forEach(s=>ul.appendChild(mk('li',null,s)));
+  const go=mk('span','go');go.append(mk('span',null,'Öffnen →'),mk('small','md','im Easy-Modus'));
+  body.append(ul,go);a.append(pic,body);grid.appendChild(a);
+});
+const HINT={easy:'Easy: die wichtigsten Eingaben, schnelle Ergebnisse – ideal für die Vorplanung.',expert:'Expert: alle Funktionen, Detailwerte und Exporte – für die technische Ausarbeitung.'};
+function set(m){
+  sw.querySelectorAll('button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  grid.querySelectorAll('.card').forEach(c=>{c.href=c.dataset.u+'#'+m;c.querySelector('.md').textContent='im '+(m==='easy'?'Easy':'Expert')+'-Modus'});
+  hint.textContent=HINT[m];
+  try{localStorage.setItem('btlMode',m)}catch(e){}
+  if(location.hash!=='#'+m)history.replaceState(null,'','#'+m);
+}
+sw.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)set(b.dataset.m)});
+let m0='easy';
+if(location.hash==='#expert'||location.hash==='#easy')m0=location.hash.slice(1);
+else{try{m0=localStorage.getItem('btlMode')||'easy'}catch(e){}}
+set(m0==='expert'?'expert':'easy');
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='easy'||h==='expert')set(h)});
+}
+</script>
+</body>
+</html>
